@@ -1,16 +1,16 @@
 {
-  "number": 55,
-  "date": "2026-12-13",
-  "dateLabel": "12月13日周日",
-  "scanned": 94,
-  "picked": 34,
-  "minutes": 6,
-  "headline": "GPT-6.3 Astra 发布：Terminal-Bench 4.1 达 67.3%，API 价格不变",
-  "intro": "Astra 发布的同时，NVIDIA 收购 Hugging Face 的 10-Q 披露与开源模型 KYC 法案一起把监管推到台前。",
+  "number": 56,
+  "date": "2026-12-14",
+  "dateLabel": "12月14日周一",
+  "scanned": 59,
+  "picked": 30,
+  "minutes": 5,
+  "headline": "OpenAI 发布 12 篇手稿，称解决 abc 与 Schanuel 猜想",
+  "intro": "OpenAI 一天内抛出 12 篇数学手稿与 Astra 实测；腾讯、阿里的模型被查出 Blackwell GPU 痕迹。",
   "tldr": [
-    "GPT-6.3 Astra 发布，Terminal-Bench 4.1 67.3%、Vals Code Migration 89.6%，API 价格与 6.2 持平",
-    "NVIDIA 10-Q 确认 2026 年 9 月签署收购 Hugging Face 最终协议，待监管批准",
-    "开源社区传 TRACE Act 拟要求 Hugging Face、GitHub 对开放模型上传下载做 KYC"
+    "OpenAI 发布 12 篇手稿，称解出 abc、Schanuel 猜想，部分有 Lean 验证",
+    "Astra 开放约 48 小时，Simon Willison 称其 2D/3D 建模能力最惊艳",
+    "Claude Ultra 额度被标为 Pro 的 10 倍，HN 上 73 条讨论"
   ],
-  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-13.html"
+  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-14.html"
 }
