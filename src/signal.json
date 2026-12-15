@@ -1,16 +1,16 @@
 {
-  "number": 56,
-  "date": "2026-12-14",
-  "dateLabel": "12月14日周一",
-  "scanned": 59,
-  "picked": 30,
-  "minutes": 5,
-  "headline": "OpenAI 发布 12 篇手稿，称解决 abc 与 Schanuel 猜想",
-  "intro": "OpenAI 一天内抛出 12 篇数学手稿与 Astra 实测；腾讯、阿里的模型被查出 Blackwell GPU 痕迹。",
+  "number": 57,
+  "date": "2026-12-15",
+  "dateLabel": "12月15日周二",
+  "scanned": 74,
+  "picked": 35,
+  "minutes": 6,
+  "headline": "DeepSeek 发布 V4.1 Flash 1214 开放权重",
+  "intro": "DeepSeek 开放 V4.1 Flash 权重，OpenAI 推出桌面操作工具，算力侧两份大额合同落地。",
   "tldr": [
-    "OpenAI 发布 12 篇手稿，称解出 abc、Schanuel 猜想，部分有 Lean 验证",
-    "Astra 开放约 48 小时，Simon Willison 称其 2D/3D 建模能力最惊艳",
-    "Claude Ultra 额度被标为 Pro 的 10 倍，HN 上 73 条讨论"
+    "DeepSeek V4.1 Flash 1214 开放权重，HN 1874 分",
+    "OpenAI Skydive 可实时操作 Mac，称响应快 17 倍",
+    "Cloudflare 签 7 年 86 亿美元协议，79 亿为 CPU"
   ],
-  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-14.html"
+  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-15.html"
 }
