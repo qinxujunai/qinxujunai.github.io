@@ -1,16 +1,16 @@
 {
-  "number": 57,
-  "date": "2026-12-15",
-  "dateLabel": "12月15日周二",
-  "scanned": 74,
-  "picked": 35,
-  "minutes": 6,
-  "headline": "DeepSeek 发布 V4.1 Flash 1214 开放权重",
-  "intro": "DeepSeek 开放 V4.1 Flash 权重，OpenAI 推出桌面操作工具，算力侧两份大额合同落地。",
+  "number": 58,
+  "date": "2026-12-16",
+  "dateLabel": "12月16日周三",
+  "scanned": 112,
+  "picked": 37,
+  "minutes": 7,
+  "headline": "OpenAI 发布桌面代理 Skydive，官方称响应最快 26 倍",
+  "intro": "OpenAI 与 Google 同日推电脑操作 agent，DeepSeek 开源 Flash 新权重，竞争焦点从对话转向接管桌面。",
   "tldr": [
-    "DeepSeek V4.1 Flash 1214 开放权重，HN 1874 分",
-    "OpenAI Skydive 可实时操作 Mac，称响应快 17 倍",
-    "Cloudflare 签 7 年 86 亿美元协议，79 亿为 CPU"
+    "OpenAI Skydive：macOS 桌面代理，默认快 17 倍、最快 26 倍，先开放 Pro 与 Business 100",
+    "DeepSeek-V4.1-Flash-1214 上线 API 并开源权重，价格不变，Terminal Bench 4.1 达 61.1",
+    "Anthropic 研究：AI 自 2025 年为美国年劳动生产率增速贡献 0.3–1 个百分点"
   ],
-  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-15.html"
+  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-16.html"
 }
