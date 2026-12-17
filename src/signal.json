@@ -1,16 +1,16 @@
 {
-  "number": 58,
-  "date": "2026-12-16",
-  "dateLabel": "12月16日周三",
-  "scanned": 112,
-  "picked": 37,
+  "number": 59,
+  "date": "2026-12-17",
+  "dateLabel": "12月17日周四",
+  "scanned": 103,
+  "picked": 38,
   "minutes": 7,
-  "headline": "OpenAI 发布桌面代理 Skydive，官方称响应最快 26 倍",
-  "intro": "OpenAI 与 Google 同日推电脑操作 agent，DeepSeek 开源 Flash 新权重，竞争焦点从对话转向接管桌面。",
+  "headline": "Google 发布全双工语音模型 Gemini Live Duplex 1",
+  "intro": "Google 同一天公布全双工语音与网络安全两个前沿模型，同时 Meta 内部开始按 token 给员工限额。",
   "tldr": [
-    "OpenAI Skydive：macOS 桌面代理，默认快 17 倍、最快 26 倍，先开放 Pro 与 Business 100",
-    "DeepSeek-V4.1-Flash-1214 上线 API 并开源权重，价格不变，Terminal Bench 4.1 达 61.1",
-    "Anthropic 研究：AI 自 2025 年为美国年劳动生产率增速贡献 0.3–1 个百分点"
+    "Gemini Live Duplex 1 登顶 Speech to Speech 指数，Gemini Live 1 排名第三，价格不到 Duplex 1 的一半",
+    "DeepSeek V4.1 Flash 1214 得分 41，超过 Amazon Ergo 38 与 Grok 4.7 35",
+    "Google 以 10 亿美元和解 FTC 指控，并允许学校退出 AI 模式"
   ],
-  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-16.html"
+  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-17.html"
 }
