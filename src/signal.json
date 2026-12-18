@@ -1,16 +1,16 @@
 {
-  "number": 59,
-  "date": "2026-12-17",
-  "dateLabel": "12月17日周四",
+  "number": 60,
+  "date": "2026-12-18",
+  "dateLabel": "12月18日周五",
   "scanned": 103,
   "picked": 38,
   "minutes": 7,
-  "headline": "Google 发布全双工语音模型 Gemini Live Duplex 1",
-  "intro": "Google 同一天公布全双工语音与网络安全两个前沿模型，同时 Meta 内部开始按 token 给员工限额。",
+  "headline": "Mistral 开源 Mistral 5 Nano 与 Flash 预览，与 Nvidia 合作",
+  "intro": "开源权重、AI 自主科研、编码 agent 三条线同日有新进展；监管和智能体权限风险也同时出现。",
   "tldr": [
-    "Gemini Live Duplex 1 登顶 Speech to Speech 指数，Gemini Live 1 排名第三，价格不到 Duplex 1 的一半",
-    "DeepSeek V4.1 Flash 1214 得分 41，超过 Amazon Ergo 38 与 Grok 4.7 35",
-    "Google 以 10 亿美元和解 FTC 指控，并允许学校退出 AI 模式"
+    "Mistral 放出 Mistral 5 Nano/Flash 开源权重预览，与 Nvidia 合作开发",
+    "Anthropic 开放数万条生物学候选发现，配套最多 1 亿美元资助",
+    "美国拟议 SAFE AI Act：开源权重开发者对第三方微调损害终身担责"
   ],
-  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-17.html"
+  "url": "https://qinxujunai.github.io/ai-signal/archive/2026-12-18.html"
 }
