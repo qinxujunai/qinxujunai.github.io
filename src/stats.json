@@ -2,10 +2,10 @@
   "voiceflow": {
     "stars": 184,
     "forks": 13,
-    "downloads": 522,
+    "downloads": 523,
     "version": "v0.3.12",
-    "updated": "2026-12-19",
-    "checked": "2026-12-20"
+    "updated": "2026-12-21",
+    "checked": "2026-12-21"
   },
   "wanxiang": {
     "stars": 1,
@@ -13,6 +13,6 @@
     "downloads": 33,
     "version": "v2.3.2",
     "updated": "2026-12-05",
-    "checked": "2026-12-20"
+    "checked": "2026-12-21"
   }
 }
