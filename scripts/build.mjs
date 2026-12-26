@@ -316,7 +316,7 @@ const cnDate = (iso) => {
 function signalCard(c, href, name) {
   const s = signal;
   const zh = { lang: 'zh-CN' };
-  return `<a class="signal-card" href="${href}" lang="zh-CN" data-date="${esc(s.date)}"><span class="visually-hidden" lang="${c.lang}">${esc(`${c.readCase} ${name}`)}</span>
+  return `<a class="signal-card" href="${href}" lang="zh-CN" data-date="${esc(s.date)}" data-number="${esc(String(s.number))}"><span class="visually-hidden" lang="${c.lang}">${esc(`${c.readCase} ${name}`)}</span>
 <span class="sc-when">第 ${s.number} 期 · ${esc(cnDate(s.date) || s.dateLabel)}</span>
 <span class="sc-head">${T(zh, s.headline)}</span>
 ${s.intro ? `<span class="sc-intro">${T(zh, s.intro)}</span>` : ''}

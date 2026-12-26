@@ -54,31 +54,35 @@
     if (mq.addEventListener) mq.addEventListener('change', follow);
   } catch (e) {}
 
-  // AI Signal card (2026-11-08): the built card is hours behind on most days (GitHub starts the refresh late) and a
-  // copy on another domain is not rebuilt daily, so show the issue AI Signal published at 10:00 if it is newer. Only over
-  // https, never on a local preview; any failure keeps the built issue. Text only, never HTML.
+  // Only a complete issue or a dated correction can replace the built card.
   var sc = document.querySelector('.signal-card[data-date]');
   if (sc && location.protocol === 'https:' && window.fetch) {
     fetch(location.hostname === 'qinxujunai.github.io' ? '/ai-signal/latest.json' : 'https://qinxujunai.github.io/ai-signal/latest.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         var n = d ? [d.number, d.scanned, d.picked, d.minutes] : [];
-        var whole = function (x) { return typeof x === 'number' && x >= 0 && Math.floor(x) === x; };
-        if (!d || !/^\d{4}-\d\d-\d\d$/.test(d.date) || !(d.date > sc.dataset.date) || typeof d.headline !== 'string' || !d.headline || n.length !== 4 || !n.every(whole) || !n[0]) return;
+        var zh = function (v) { return typeof v === 'string' && /[一-鿿]/.test(v); };
+        var t = d && d.tldr;
+        if (!d || d.degraded !== false || !/^\d{4}-\d\d-\d\d$/.test(d.date) || d.date < sc.dataset.date ||
+            (d.date === sc.dataset.date ? d.corrected !== true || n[0] !== +sc.dataset.number : n[0] <= +sc.dataset.number) || d.date > new Date(Date.now() + 28800000).toISOString().slice(0, 10) ||
+            new Date(d.date).toISOString().slice(0, 10) !== d.date || d.url !== 'https://qinxujunai.github.io/ai-signal/archive/' + d.date + '.html' ||
+            !n.every(function (x) { return Number.isSafeInteger(x) && x > 0; }) || n[1] < n[2] ||
+            !zh(d.headline) || !zh(d.intro) || !Array.isArray(t) || t.length !== 3 || !t.every(zh) ||
+            new Set(t.map(function (x) { return x.trim(); })).size !== 3) return;
         var m = d.date.split('-');
         var put = function (k, t) { var el = sc.querySelector('.sc-' + k); if (el) { el.textContent = t || ''; el.hidden = !t; } };
         put('when', '第 ' + n[0] + ' 期 · ' + m[0] + ' 年 ' + +m[1] + ' 月 ' + +m[2] + ' 日 周' + '日一二三四五六'[new Date(Date.UTC(+m[0], m[1] - 1, +m[2])).getUTCDay()]);
         put('head', d.headline);
-        put('intro', typeof d.intro === 'string' ? d.intro : '');
+        put('intro', d.intro);
         put('meta', '从 ' + n[1] + ' 条新内容里选了 ' + n[2] + ' 条 · 约 ' + n[3] + ' 分钟读完');
-        var items = sc.querySelectorAll('.sc-item'), t = Array.isArray(d.tldr) ? d.tldr : [];
-        for (var i = 0; i < items.length; i++) { var ok = typeof t[i] === 'string' && t[i]; items[i].style.display = ok ? '' : 'none'; if (ok) items[i].lastChild.textContent = t[i]; }
+        var items = sc.querySelectorAll('.sc-item');
+        for (var i = 0; i < items.length; i++) items[i].lastChild.textContent = t[i];
         sc.dataset.date = d.date;
+        sc.dataset.number = n[0];
       })['catch'](function () {});
   }
 
-  // Sections below the first screen skip layout at first (site.css, content-visibility). Once the page has loaded, lay
-  // them out one at a time while the phone is idle, so scrolling down later never waits for them.
+  // Pre-layout deferred sections during idle time.
   if ('contentVisibility' in root.style) {
     var later = [].slice.call(document.querySelectorAll('.home .show, .home main > .tile:not(.hero)'));
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
@@ -112,9 +116,7 @@
     });
   }
 
-  // Leaving for one of his own sites on this origin (a product, ai.vibecoding, the film): remember where the visitor was,
-  // for this tab only. Those sites show 「‹ 返回」 only when this is set, so a link someone was sent directly has none
-  // (v27.10; the contract is in docs/back-link.md).
+  // Save the return location in this tab (docs/back-link.md).
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="' + location.origin + '/"]');
     if (!a || a.target) return;

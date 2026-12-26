@@ -349,18 +349,18 @@ export const CASES = [
       card: '它替我读 X、Hacker News、论文和各家博客，只留下值得看的。',
       line: '每天一期，值得看的 AI 消息，一页读完',
       note: '计划每天北京时间 10:00 发出 · 每条都附原文 · 往期都能翻',
-      why: '模型只能写编号，链接和数字由程序填回，编不出一个假链接',
+      why: '模型只引用素材编号，程序按编号填回原文链接和热度',
       shotAlt: 'AI Signal 10 月 23 日那期：标题「OpenAI 估值目标下调至 1.25 万亿美元」，下面是 30 秒读完的三条',
       // His answer, 2026-10-21.
       story: 'AI 的消息每天成百上千。难的不是看到，是分清哪些可信、哪些值得看；GitHub 上的好项目，我也想第一时间知道它能解决什么问题。所以我让它每天替我读一遍。',
-      imageAlt: 'AI Signal 的网站：AI 的消息每天成百上千，它替你读一遍，只留下值得看的；下面是今天这期的标题和三条要点',
+      imageAlt: 'AI Signal 的网站：AI 的消息每天成百上千，它替你读一遍，只留下值得看的；下面是最新一期的标题和三条要点',
       facts: [
         ['角色', '独立开发'],
         ['时间', '2026.05 起；v4 于 2026.10'],
         ['形态', '自动化工作流，开源'],
         ['技术', 'Node.js · GitHub Actions · DeepSeek · SMTP'],
       ],
-      links: [['打开 AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['今天这期', 'https://qinxujunai.github.io/ai-signal/latest/']],
+      links: [['打开 AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['最新一期', 'https://qinxujunai.github.io/ai-signal/latest/']],
       results: [
         { v: '11 类', l: '信源' },
         // ai-signal git log: the daily 「AI Signal <date>」 web-edition commit, made right after the send. 10-23 to 11-08:
@@ -384,7 +384,7 @@ export const CASES = [
           h: '模型写不出一个假链接',
           nav: '不造假',
           p: [
-            '模型会编。让它自己写链接和数字，迟早会出现一个看起来很真的假链接。所以每条素材先编号，模型只能引用编号；链接、分数和 star 数由程序按编号填回，编号不存在的那一条直接丢掉。',
+            '模型会编。让它自己写链接和数字，迟早会出现一个看起来很真的假链接。所以每条素材先编号，模型只能引用编号；链接、分数和 star 数由程序按编号填回，编号对不上就退回检查。',
           ],
         },
         {
@@ -417,10 +417,10 @@ export const CASES = [
           tech: true,
           flow: [
             { t: '唤醒', n: ['前一天发完，给今天定好约 08:10 的闹钟', '后备：北京时间 04:07 到 09:47，每 20 分钟排一次', '谁先启动谁认领当天，其余看到就退出'] },
-            { t: '收集 · 09:35', n: ['X 上的 builder、播客（follow-builders）', 'OpenAI、Anthropic、DeepMind、Google AI、Qwen 等官方博客', 'Hacker News、Techmeme、Reddit（经 AINews 汇总）', '论文热榜、Hugging Face 热门模型、GitHub 今日趋势、Product Hunt', '量子位、36氪', '去掉 60 天内发过的'] },
+            { t: '收集 · 09:35', n: ['X 上的 builder、播客（follow-builders）', 'OpenAI、Anthropic、DeepMind、Google AI、Qwen 等官方博客', 'Hacker News、Techmeme、Reddit（经 AINews 汇总）', '论文热榜、Hugging Face 热门模型、GitHub 趋势与正式发布、Product Hunt', '量子位、36氪', '去掉 60 天内发过的'] },
             { t: '编号', n: ['每条素材一个编号：H3、R1、M2…'] },
             { t: '编辑 · DeepSeek', n: ['按「三问」挑选，多来源合并', '只输出 JSON，只能引用编号'] },
-            { t: '回填', n: ['代码按编号填回链接、分数、star 数', '编号不存在，这条直接丢弃', '模型失败：按热度排出降级版'] },
+            { t: '回填', n: ['代码按编号填回链接、分数、star 数', '核对每个编号和三条中文速览', '编辑未通过就暂停发信，保留当天素材'] },
             { t: '送达 · 10:00', n: ['等到 10:00:00 发出，发之前再查一次今天发过没有', '邮件主题就是当天的标题', '同时发布网页版和往期'] },
           ],
           after: [
@@ -435,7 +435,7 @@ export const CASES = [
           table: {
             head: ['决定', '原因', '放弃的方案'],
             rows: [
-              ['模型只引用编号，不写链接', '链接和数字最容易被编造；由代码回填，至少保证它们真实存在', '让模型直接写，再事后校验'],
+              ['模型只引用编号，不写链接', '每个链接和热度数字都能回查到原始素材', '让模型直接写，再事后校验'],
               ['每天发布一期网页版', '既是存档，也让定时任务不会因为 60 天无活动被暂停', '只发邮件，不留痕迹'],
               ['去掉 👍 / 👎 和追踪像素', '接收反馈的服务早已返回 404，留着就是坏链接', '假装有反馈回路'],
               ['Hacker News 改用 Algolia，按整词匹配', '旧做法只看首页 30 条，按子串匹配，「said」也会被当成 AI', '首页接口'],
@@ -451,11 +451,12 @@ export const CASES = [
           tech: true,
           list: [
             'v3 第一期（2026-10-20）从 60 条新内容里选出 30 条，自动发信，并发布网页版和往期。',
-            '链接和数字全部来自原始数据；模型引用了不存在的编号，这条就不会出现。',
-            '模型无响应时照样发出一期，按来源热度排序，并在邮件里写明；某个信源挂了，页脚会写出来。',
+            // ai-signal@6912b37 scripts/editor.js, render.js and docs/archive/2026-12-{24,25,26}.html
+            '三条速览分别对应头条和前两条要闻，点开就能看原文。引用了不存在的编号，整期都会被拦下。',
+            '2026 年 12 月 24 至 26 日的三期缺了中文整理。我用当天的素材补齐了三期，并把发信条件改为先通过编辑检查。',
             '发过的链接记录 60 天，下一期不会重复。',
-            // ai-signal scripts: `npm test`, 22 passed on 2026-11-08 (core.test.js, relay.test.js).
-            '22 项自动测试：各信源的解析、热度、北京时间的计算、配色上限、网站和 RSS，以及闹钟；改动代码的提交都在云端跑一遍。',
+            // ai-signal scripts: `npm test`, 26 passed on 2026-12-26, commit 6912b37.
+            '2026 年 12 月 26 日通过 26 项测试，覆盖信源解析、编号、中文速览、余额不足、订阅源和定时发送。',
             '准点：10 月 23 日到 11 月 8 日的 17 天里，16 天在 10:00 发出，只有 11 月 3 日晚到 10:14；同一早上排队的其他运行看到已发，自动退出，没有重复发（GitHub 运行记录和每天的网页版提交）。',
           ],
         },
@@ -468,7 +469,7 @@ export const CASES = [
             ['2026.07.22', '最后一次自动发送；之后定时任务因 60 天无提交被暂停'],
             ['2026.10.20', 'v3：重写信源、编辑方式和排版，恢复每日发送'],
             ['2026.10.22', 'v4：10:00 整送达；加入 Techmeme、Reddit、热门模型、Product Hunt、Anthropic、Qwen、36氪；版式改成白底黑字，只留链接一种颜色'],
-            ['2026.10.23', 'v4.1：有了自己的网站，打开先看到它是什么和今天这期的要点；加上 RSS、开源许可和版本发布'],
+            ['2026.10.23', 'v4.1：有了自己的网站，打开先看到它是什么和最新一期的要点；加上 RSS、开源许可和版本发布'],
             // ai-signal CHANGELOG 2026-11-03 and 2026-11-07.
             ['2026.11.03', '更正第 15 期对一项研究结果和投资人估值判断的说法，更正说明留在那期网页上'],
             ['2026.11.07', '前一天定闹钟，10:00 不再只靠定时任务；修好 Reddit 信源，读不出时会报错；网站首页重做'],
@@ -497,17 +498,17 @@ export const CASES = [
       card: 'It reads X, Hacker News, papers and lab blogs for me, and keeps what’s worth reading.',
       line: 'One daily issue, the AI news worth reading, on one page',
       note: 'Scheduled for 10:00 Beijing time daily · Every item links to its source · Full archive',
-      why: 'The model may only cite item numbers; code fills in every link and number, so it cannot invent one',
+      why: 'The model cites item IDs. The code adds source links and engagement counts',
       shotAlt: 'The 23 Oct issue of AI Signal (in Chinese): the headline, then three items to read in 30 seconds',
       story: 'Hundreds of AI updates arrive every day. The hard part isn’t seeing them; it’s telling which are credible and which are worth reading. I also want to know about good GitHub projects early, and what problem each one solves. So it reads everything for me each morning.',
-      imageAlt: 'The AI Signal website (in Chinese): it reads the day’s AI news for you and keeps what’s worth reading; below, today’s headline and three key points',
+      imageAlt: 'The AI Signal website (in Chinese): it reads the day’s AI news for you and keeps what’s worth reading; below, the latest headline and three key points',
       facts: [
         ['Role', 'Built solo'],
         ['When', 'Since May 2026; v4 in Oct 2026'],
         ['Form', 'Automated workflow, open source'],
         ['Stack', 'Node.js · GitHub Actions · DeepSeek · SMTP'],
       ],
-      links: [['Open AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['Today’s issue', 'https://qinxujunai.github.io/ai-signal/latest/']],
+      links: [['Open AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['Latest issue', 'https://qinxujunai.github.io/ai-signal/latest/']],
       results: [
         { v: '11', l: 'Source types' },
         { v: '16 of 17', l: 'Days sent at 10:00, as of 8 Nov 2026' },
@@ -527,7 +528,7 @@ export const CASES = [
           h: 'The model cannot write a fake link',
           nav: 'No fakes',
           p: [
-            'Models make things up. Let one write links and numbers and sooner or later a convincing fake appears. So every item gets an ID and the model may only cite IDs; code fills in links, scores and stars by ID, and an item citing an ID that does not exist is dropped.',
+            'Models make things up. Let one write links and numbers and sooner or later a convincing fake appears. So every item gets an ID and the model may only cite IDs; code fills in links, scores and stars by ID, and an unknown ID blocks delivery.',
           ],
         },
         {
@@ -558,10 +559,10 @@ export const CASES = [
           tech: true,
           flow: [
             { t: 'Wake', n: ['After each send, an alarm is set for about 08:10 the next day', 'Backup: a run every 20 minutes from 04:07 to 09:47 Beijing', 'Whichever starts first claims the day; the rest stop'] },
-            { t: 'Collect · 09:35', n: ['Builders on X and podcasts (follow-builders)', 'OpenAI, Anthropic, DeepMind, Google AI, Qwen and other lab blogs', 'Hacker News, Techmeme, Reddit (via AINews)', 'HF Daily Papers and trending models, GitHub Trending, Product Hunt', 'QbitAI, 36Kr', 'Drop anything sent in the last 60 days'] },
+            { t: 'Collect · 09:35', n: ['Builders on X and podcasts (follow-builders)', 'OpenAI, Anthropic, DeepMind, Google AI, Qwen and other lab blogs', 'Hacker News, Techmeme, Reddit (via AINews)', 'HF Daily Papers and trending models, GitHub Trending and releases, Product Hunt', 'QbitAI, 36Kr', 'Drop anything sent in the last 60 days'] },
             { t: 'Number', n: ['Every item gets an ID: H3, R1, M2…'] },
             { t: 'Edit · DeepSeek', n: ['Select by three questions, merge sources', 'JSON only, IDs only'] },
-            { t: 'Resolve', n: ['Code fills in links, scores and stars by ID', 'Unknown ID: the item is dropped', 'Model down: a ranked fallback issue'] },
+            { t: 'Resolve', n: ['Code fills in links, scores and stars by ID', 'Check every ID and all three Chinese takeaways', 'Hold the email and keep the source material if editing fails'] },
             { t: 'Deliver · 10:00', n: ['Sent at 10:00:00, after checking once more that today hasn’t gone out', 'The subject line is the day’s headline', 'A web edition and archive go up the same day'] },
           ],
           after: [
@@ -576,7 +577,7 @@ export const CASES = [
           table: {
             head: ['Decision', 'Why', 'Given up'],
             rows: [
-              ['The model cites IDs, never links', 'Links and numbers are the easiest things to invent; filled in by code, they at least always exist', 'Let the model write them and check afterwards'],
+              ['The model cites IDs, never links', 'Each link and engagement count can be traced back to a source item', 'Let the model write them and check afterwards'],
               ['Publish a web edition every day', 'It is the archive, and it keeps the schedule from being paused after 60 quiet days', 'Email only, no trace'],
               ['Remove 👍 / 👎 and the tracking pixel', 'The feedback service had been returning 404; keeping them meant broken links', 'Pretending there is a feedback loop'],
               ['Hacker News through Algolia, whole-word matching', 'The old code read 30 front-page stories and matched substrings, so “said” counted as AI', 'The front-page API'],
@@ -591,10 +592,10 @@ export const CASES = [
           tech: true,
           list: [
             'The first v3 issue (2026-10-20) picked 30 of 60 new items, went out by email, and published a web edition and archive.',
-            'Every link and number comes from the raw data; an item that cites an unknown ID never appears.',
-            'If the model is down, an issue still goes out, ranked by source signal and labelled as such; a failed source is named in the footer.',
+            'The three takeaways link to the sources for the lead and the next two stories. An unknown ID blocks the issue.',
+            'The issues from 24 to 26 December 2026 lacked Chinese summaries. I rebuilt all three from their original sources and made editorial checks a condition of delivery.',
             'Sent links are remembered for 60 days, so nothing repeats.',
-            '22 automated tests (source parsing, signal strength, Beijing-time arithmetic, the colour limit, the website and RSS, and the alarm) run in the cloud on every commit that changes the code.',
+            'On 26 December 2026, 26 tests passed, including source parsing, IDs, Chinese takeaways, low balance, feeds and scheduling.',
             'On time: of the 17 days from 23 Oct to 8 Nov, 16 went out at 10:00 Beijing time and only 3 Nov was late, at 10:14; other runs queued that morning saw the issue had gone out and stopped, so nothing was sent twice (GitHub run log and the daily web-edition commits).',
           ],
         },
@@ -607,7 +608,7 @@ export const CASES = [
             ['2026.07.22', 'Last automatic send; the schedule was then paused after 60 days without commits'],
             ['2026.10.20', 'v3: new sources, editing and layout; daily sends restored'],
             ['2026.10.22', 'v4: on the hour at 10:00; Techmeme, Reddit, trending models, Product Hunt, Anthropic, Qwen and 36Kr added; black on white, one colour for links'],
-            ['2026.10.23', 'v4.1: a website of its own that opens with what it is and today’s key points; RSS, an open-source licence and versioned releases'],
+            ['2026.10.23', 'v4.1: a website of its own that opens with what it is and the latest issue’s key points; RSS, an open-source licence and versioned releases'],
             ['2026.11.03', 'Issue 15’s account of a study’s result and of investors’ valuation views corrected, with the correction left visible on that issue’s page'],
             ['2026.11.07', 'An alarm set the day before, so 10:00 no longer rests on the scheduler alone; the Reddit source fixed, and it now reports when it reads nothing; a new homepage'],
           ],

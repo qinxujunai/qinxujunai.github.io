@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   links:
     runs-on: ubuntu-latest
@@ -15,4 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/links.mjs
+      - run: node --test scripts/probe.test.mjs
+      - id: probe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/links.mjs
+      - name: Bilibili status unconfirmed
+        if: always() && steps.probe.outputs.pending == 'true'
+        run: echo "The next inconclusive check will fail."
