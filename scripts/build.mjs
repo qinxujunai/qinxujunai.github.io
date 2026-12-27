@@ -502,7 +502,7 @@ ${frame(c, { key: 'site-easyvibe', alt: r.alt })}
 <p class="also-name">ai.vibecoding</p>
 <p class="also-line">${clauses(c, bare(s.vibecoding))}</p>
 <p class="also-meta">${dots(c, s.vibeNote)}</p>
-<p class="also-go"><a class="more-link" href="${VIBECODING}" ${ext}>${esc(s.vibeLink)}${outward}<span class="visually-hidden"> ai.vibecoding</span></a></p>
+<p class="also-go"><a class="more-link" href="${c.lang === 'en' ? `${VIBECODING}?lang=en` : VIBECODING}" ${ext}>${esc(s.vibeLink)}${outward}<span class="visually-hidden"> ai.vibecoding</span></a></p>
 </div>
 </section>`;
 }
