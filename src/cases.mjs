@@ -64,11 +64,11 @@ export const CASES = [
           ],
         },
         {
-          h: '快、准、稳，背后是两套模型和克制的节奏',
+          h: '快和准，分开做才不打架',
           nav: '快和准',
           p: [
-            '边说边出字需要轻量的流式模型，准确终稿则必须读完整段录音。VoiceFlow 把两条路彻底拆开：Zipformer 流式预览只追加、绝不回头改写已显示的字，连续两帧识别出共同前缀才上屏；说话自然停顿时，后台静默触发 18 秒分段预缓存。停下的那一刻，锁定 16 kHz / 16-bit 完整录音、立刻作废预览，由 SenseVoice Small int8 写出终稿原地替换。预览永远盖不掉终稿。',
-            '交互节奏同样克制：34 px 高的 Qt 原生胶囊按 48 ms 逐字淡出，首字零等待，积压时平滑加速到 17 ms；停下后前 350 ms 画面保持不动，避免每次短句都闪一下无意义的转圈，只有超过 350 ms 才切换为等待状态。',
+            '边说边出字需要轻快的模型，想要准就必须听完整段话。VoiceFlow 把两件事彻底分开：小模型只往后追加已经稳下来的字，绝不闪来闪去回头改；你说话停顿时，后台已经悄悄把前文算好。一松手，精度更高的主模型读完整段录音，把终稿原地换上，草稿永远盖不掉终稿。',
+            '眼前的细节同样克制：34 像素高的原生小胶囊逐字淡出，说快了会自动跟上节奏；停下后的前 0.35 秒画面干脆保持不动，免得每说一句短话都闪一下多余的转圈。',
           ],
           // 6 ms: VoiceFlow docs/release-performance-evidence-2026-08-11.md (v0.3.1, not re-measured since).
           // 391 / 493 ms: docs/release-validation-0.3.12.md, same script and buckets, re-measured 2026-11-03 for v0.3.12
@@ -80,12 +80,12 @@ export const CASES = [
           ],
         },
         {
-          h: '把听写做成可恢复事务，按真实上屏验收',
+          h: '没核对过，就不算送达',
           nav: '不丢字',
           p: [
-            '按下 Ctrl+V 不等于文字送达：窗口可能切走，剪贴板可能被别的程序占用。VoiceFlow 把一次听写当作 7 态可恢复事务，音频回调零磁盘 IO，模型原文先过 SafeTextBoundary 只清控制符绝不改语义，写进剪贴板再逐字读回核对，确认停下那一刻的前台窗口后只粘贴一次，绝不盲目重试。',
-            '光标不在输入框里，文字也已经在剪贴板和本地历史里；未送达的录音留在本地磁盘，下次启动时主动提示找回。',
-            '2026 年 12 月，主线进一步在真实 Windows 桌面加入了「上屏探针」，在长聊天页与 CPU 满载场景下实测记事本和浏览器输入框：满载读不到焦点元素时改用窗口快照判断防误判切窗，直接上屏、剪贴板退为兜底，并按窗口、焦点与实际落盘文字验证是否真正送达。',
+            '发出粘贴指令不等于字进了输入框：窗口可能刚切走，剪贴板可能被别的程序占着。VoiceFlow 把每次说话当成一笔不能丢的账——录音一边识别一边在后台留底，只清掉多余控制符、绝不改写原意，写进剪贴板后再逐字读回核对，确认窗口没换才粘贴一次，绝不盲目重试。',
+            '就算光标没停在输入框里，文字也已经稳稳留在剪贴板和本地历史里；没送到的录音留在这台电脑上，下次打开还能一键找回。',
+            '2026 年 12 月，主线还加入了真实桌面实测：在很长的聊天页、电脑满载的情况下对着记事本和浏览器反复验。发现满载时系统常读不到输入框焦点，就改用窗口画面交叉确认，照样直接把字送进框里，剪贴板退作最后一道兜底。',
           ],
         },
         {
@@ -211,11 +211,11 @@ export const CASES = [
           ],
         },
         {
-          h: 'Fast, accurate, calm: two models and disciplined pacing',
-          nav: 'Two models',
+          h: 'Speed and accuracy, kept apart on purpose',
+          nav: 'Speed',
           p: [
-            'Live text needs a lightweight streaming model, while an accurate transcript needs the full recording. VoiceFlow splits the two paths cleanly: Zipformer preview only appends and never rewrites text already shown, committing a token only after consecutive frames agree on a common prefix; natural pauses trigger quiet 18-second background cache segments. The moment you stop, the 16 kHz / 16-bit recording is latched, the preview is dropped, and SenseVoice Small int8 writes the final text in place. The preview can never overwrite the final.',
-            'The pacing is just as disciplined: the 34-pixel native Qt capsule reveals confirmed characters every 48 ms—zero wait on the first character, speeding up to 17 ms under backlog—and holds still for the first 350 ms after stopping so short phrases never flash a pointless spinner.',
+            'Live text calls for a light, fast model, while accuracy needs the whole recording. VoiceFlow keeps the two completely separate: the small model only appends words that have settled and never flickers back to rewrite them; during pauses, the background quietly prepares what came before. The moment you let go, the more accurate model reads the full recording and drops the final text straight into place. A draft can never overwrite the final.',
+            'The on-screen pacing stays just as calm: the 34-pixel native capsule fades each character in smoothly and speeds up automatically when you talk fast; for the first 0.35 seconds after stopping, it stays completely still so short phrases never flash a pointless spinner.',
           ],
           metrics: [
             { v: '6 ms', l: 'F2 to the capsule on screen', g: 'Measured on v0.3.1' },
@@ -224,12 +224,12 @@ export const CASES = [
           ],
         },
         {
-          h: 'A recoverable transaction, verified on screen',
-          nav: 'No lost words',
+          h: 'Not verified means not delivered',
+          nav: 'Delivery',
           p: [
-            'Pressing Ctrl+V is not the same as delivering text: the window may have changed, or another program may hold the clipboard. VoiceFlow treats each dictation as a 7-state recoverable transaction—zero disk IO inside the audio callback, raw text passed through SafeTextBoundary to strip control tokens without rewriting meaning, written and read back from the clipboard, and pasted once into the stop-time foreground window with no blind retries.',
-            'If the cursor was not in a text box, the words are already on the clipboard and in local history; any undelivered recording stays on disk and is offered back at the next launch.',
-            'In December 2026, the main branch added a real-desktop insertion probe tested against Notepad and browser inputs on long chat pages under full CPU load: when focus elements time out under load, a window snapshot prevents false window-switch detections, direct insertion stays on with the clipboard as fallback, and delivery is verified against the window, focus and actual text.',
+            'Sending a paste command does not guarantee the words arrived: the window may have switched, or another app may hold the clipboard. VoiceFlow treats every dictation like a record that cannot be lost—keeping a backup copy as you speak, stripping stray control characters without altering meaning, reading the clipboard back character by character, and pasting once only when the window still matches, never retrying blindly.',
+            'Even when the cursor was not inside a text box, your words are already safely on the clipboard and in local history; any undelivered recording stays on this computer and can be recovered next time you open the app.',
+            'In December 2026, real-desktop testing was added on long chat pages under heavy CPU load across Notepad and browsers. When focus info becomes unreadable under load, VoiceFlow cross-checks the window snapshot so direct insertion keeps working, leaving the clipboard as the final safety net.',
           ],
         },
         {
@@ -373,16 +373,16 @@ export const CASES = [
           ],
         },
         {
-          h: '代码级反幻觉编辑部：链接和数字都编不出来',
+          h: '链接和数字，模型一个都编不出来',
           nav: '反幻觉',
           p: [
-            '模型天生会编。让它直接写网址和统计，迟早会混进看起来很真的假链接或错数字。AI Signal 把 11 类信源先按类别编号（X 观点、R 社区、U 产品、P 论文、G 开源、M 模型），DeepSeek（deepseek-flash 开启深度思考）只输出 JSON 且只能引用编号，所有链接、分数和 star 数全部由代码按编号回填，规范化去掉追踪参数后全期禁止重复。',
-            '发信前还要过一道硬核代码验稿门禁：程序自动提取每条要闻与速览中所有大于等于 10 或带小数点的数字，逐个核对是否原样出自同一条原始素材的正文或摘要（刻意把点赞数和编号排除在证据池外）；同时用正则直接拦下「值得关注」「意义重大」「引发热议」「未来可期」等空话，并强制头条必须有实质摘要或原帖，不能光看标题脑补。任意一条不通过，直接停发。',
+            '让 AI 直接写网址和统计，迟早会混进看起来很真的假链接或错数字。AI Signal 把 11 类信源先统一编号，模型挑完内容后只能报编号，绝不许自己写网址；真正的原文链接和热度数字，全由程序按编号原样填回，同一条内容整期绝不重复。',
+            '发出去之前还有一道硬性核验：文章里出现的每一个关键数字，程序都会回原始素材逐个对账，对不上直接拦下；「值得关注」「意义重大」「未来可期」这类 AI 空话一律禁止，头条也不许只看标题就瞎编。只要有一条没通过，宁可停发，绝不凑合。',
           ],
         },
         {
           h: '每天计划在 10:00 发出',
-          nav: '发送时间',
+          nav: '准点',
           p: [
             // ai-signal CLAUDE.md 「不许回退的决定」 and CHANGELOG 2026-11-07 (闹钟: scripts/relay.js, environment daily-wake).
             'GitHub 的定时任务常常晚几个小时，有时整个上午一次都不启动：10-22 定在 09:41 的任务，14:32 才开始跑。所以每天发完，就用 GitHub 的等待计时器给第二天定一个约 08:10 的闹钟；凌晨四点起每 20 分钟一次的排队留作后备。谁先启动谁认领当天，09:35 读完、编好，等到 10:00:00 发出；其余的看到已经发过，就自己退出。',
@@ -391,11 +391,11 @@ export const CASES = [
           ],
         },
         {
-          h: '博采众长的极简一页，打开即读',
-          nav: '设计思考',
+          h: '吸取三家所长，收成极简一页',
+          nav: '设计',
           p: [
             '结构吸收了三家成熟英文简报各自最管用的做法：TLDR AI 的短句直连原文、The Rundown AI 头条固定写「发生了什么」和「为什么重要」、Techmeme 的多源合并与热度聚合（这里收束为最多三点的信号强度 ●●○）。版式对标 Apple 新闻邮件与 Stratechery：白底黑字，层级全靠字号、字重和留白，全期只留链接一种颜色。',
-            '打开即读，无需登录、不埋追踪像素，也不用自己维护 X 或 YouTube 的 API key；每天同步生成网页永久存档和 RSS，每条消息直连原始出处。',
+            '不用配外部平台密钥，打开即读，没有登录，也没有追踪像素；每天同步生成网页存档和 RSS，每条消息直连原文。',
           ],
         },
         {
@@ -510,27 +510,27 @@ export const CASES = [
           ],
         },
         {
-          h: 'Code-enforced editorial gate: neither links nor numbers can be invented',
-          nav: 'Anti-hallucination',
+          h: 'Neither links nor numbers can be invented',
+          nav: 'Accuracy',
           p: [
-            'Models make things up. Let one write URLs and statistics directly and convincing fakes or wrong numbers eventually slip in. AI Signal assigns every item from 11 source types a typed ID (X voices, R community, U products, P papers, G repos, M models). DeepSeek (deepseek-flash with thinking on) outputs JSON referencing IDs only; code fills in every link, score and star count, strips tracking parameters, and forbids duplicates across the issue.',
-            'Before anything sends, a strict editorial gate checks the draft: it extracts every number ≥ 10 or containing a decimal point and confirms each appears verbatim in that item’s own source text (deliberately excluding likes and IDs from the evidence pool), blocks empty hype phrases, and requires the lead story to carry a real summary or post rather than a bare headline. Any failure stops delivery.',
+            'Let an AI write URLs and figures freely and convincing fakes eventually slip through. AI Signal numbers every item across 11 source types first; the model may only cite IDs and never write a link of its own. Every real source URL and engagement count is filled back in by code, with no duplicates anywhere in the issue.',
+            'Before anything goes out, a strict check verifies every key number against the original source text and blocks the issue if anything fails to match. Empty filler phrases are banned, and the lead story cannot be improvised from a bare headline. If even one rule fails, the issue holds rather than shipping sloppily.',
           ],
         },
         {
           h: 'Scheduled for 10:00 each day',
-          nav: 'Send time',
+          nav: 'Timing',
           p: [
             'GitHub’s scheduler often runs hours late, and some mornings never starts at all: on 22 Oct the 09:41 job started at 14:32. So after each send, a GitHub wait timer sets an alarm for about 08:10 the next day; runs queued every 20 minutes from 4 a.m. stay as a backup. Whichever starts first claims the day, reads and edits at 09:35, and sends at 10:00:00. The others see it has gone out and stop.',
             'Of the 17 days from 23 Oct to 8 Nov, 16 went out at 10:00; on 3 Nov no queued run started that morning, and the issue went out at 10:14. The alarm was added on 7 Nov.',
           ],
         },
         {
-          h: 'Borrowed from the best, stripped to one page',
+          h: 'Best of three briefings, stripped to one page',
           nav: 'Design',
           p: [
             'The structure borrows the strongest single habit from three established English briefings: TLDR AI’s short lines linked straight to the source, The Rundown AI’s split of what happened and why it matters on the lead, and Techmeme’s multi-source clustering (distilled here into up to three signal dots ●●○). The layout follows Apple’s newsletters and Stratechery: black on white, hierarchy from size, weight and space alone, and one colour, for links.',
-            'Open and read right away: no accounts, no tracking pixels, and no X or YouTube API keys to maintain. Each day publishes a permanent web archive and RSS entry, with every item linked directly to its source.',
+            'No external API keys to set up, no accounts, and no tracking pixels—just open and read. Every day publishes a web archive and RSS entry, with each item linked directly to its source.',
           ],
         },
         {
@@ -666,11 +666,11 @@ export const CASES = [
           ],
         },
         {
-          h: '能跳过转写就不转写，模型只按实测晋级',
-          nav: '速度与模型',
+          h: '能省掉转写就不转写，选模型只认实测',
+          nav: '模型',
           p: [
-            '最快的转写是不用转写：命中平台字幕或页面正文就直接提取；抓取小红书图文时直接读页面结构化数据，把单次传输从 521 KB 压到 2 KB，总耗时减少 30–40%。确实需要转写时，全部在本机完成。',
-            '选模型不追参数量，只看同样本硬测。CPU 默认 SenseVoice Small int8（实时率约 0.035，普通电脑约 2 分钟转完 1 小时音频）；有 NVIDIA 显卡时可显式切换独立进程的 FP32 CUDA 路线，初始化失败直接报错，绝不静默回退 CPU 假装加速。同一批 72 段人工标注语音实测，SenseVoice 普通话字错率 12.75%、用时 23 秒，对照 Faster-Whisper medium（CUDA float16，beam=1）的 37.50% 与 138 秒；同 989 秒 B 站课程实测 48.21 秒（RTF 0.049）对照 RTX 3060 上的 96.56 秒（RTF 0.098）。',
+            '最快的转写，其实是不用转写。平台自带字幕或页面正文，就直接拿来用；抓小红书图文时直接读页面里的结构化信息，不用拉整张网页，数据量从 521 KB 压到 2 KB，省下三四成时间。确实需要语音识别时，全部在你自己的电脑上完成。',
+            '选模型不看名气和参数量，只看同一批样本的真实表现：普通电脑不用显卡，默认模型 2 分钟就能转完 1 小时音频；同一批 72 段人工核对过的语音，它普通话错字率只有 12.75%、用时 23 秒，而更大的主流开源模型错字率 37.50%、跑了 138 秒。有 NVIDIA 显卡还能开启独立加速通道，绝不偷偷切回普通模式假装在加速。',
           ],
         },
         {
@@ -684,11 +684,11 @@ export const CASES = [
           shotAlt: '万象成文的结果页：左边是转写出的正文，可以复制、下载；右边是可以播放和下载的视频',
         },
         {
-          h: '本地优先，AI 只在上下文里提建议',
-          nav: '安全与校对',
+          h: '文件留在本地，原文一个字不动',
+          nav: '校对',
           p: [
-            '桌面壳用 Tauri 2（Rust）+ React，本地 FastAPI 服务只监听随机本机端口并配每启短期令牌，运行包与安装包全部提供 SHA-256 校验与构建来源证明。',
-            'AI 校对只在上下文里标出明确的错，对数字和单位做额外保护，由你逐条确认后再另存一份校对版，原文一个字都不动；长内容也可在结果页按需生成附原文依据的 AI 摘要，同样单独保存，把最终判断留给你。',
+            '抓取和转写都在本机跑完，服务只对自己电脑开放、每次启动自动换新口令，安装包和运行组件都附带校验指纹，来源可查。',
+            'AI 校对只在原文上下文里标出明显错别字，对数字和单位格外谨慎，你逐条确认后再另存一份校对版，原文一个字都不碰；太长的内容也能一键生成带原文出处的摘要，判断权始终留给你。',
           ],
         },
         {
@@ -795,11 +795,11 @@ export const CASES = [
           ],
         },
         {
-          h: 'Skip transcription first; promote models by benchmarks alone',
-          nav: 'Speed & models',
+          h: 'Skip transcription first; pick models by real tests',
+          nav: 'Models',
           p: [
-            'The fastest transcription is the one you skip: when platform subtitles or page text exist, Wanxiang extracts them directly; for Xiaohongshu posts it reads structured page data straight out, cutting transfer from 521 KB to 2 KB and total time by 30–40%. When transcription is needed, it runs locally.',
-            'Model choices follow same-sample benchmarks rather than parameter count. CPU defaults to SenseVoice Small int8 (RTF ~0.035, about two minutes per hour of audio). An explicit CUDA route runs FP32 weights in an isolated process and fails loud rather than silently falling back to CPU. On the same 72 hand-transcribed clips, SenseVoice scored a 12.75% Mandarin character error rate in 23 s against Faster-Whisper medium (CUDA float16, beam=1) at 37.50% in 138 s; on a 989 s Bilibili course it finished in 48.21 s (RTF 0.049) versus 96.56 s (RTF 0.098) on an RTX 3060.',
+            'The fastest transcription is the one you skip. When platform subtitles or page text already exist, Wanxiang uses them straight away; on Xiaohongshu it reads structured data instead of downloading the full page, cutting transfer from 521 KB to 2 KB and saving 30–40% of the time. When speech recognition is needed, it runs on your own computer.',
+            'Models are chosen by real side-by-side tests rather than hype or size. On an ordinary laptop without a GPU, the default model finishes an hour of audio in about two minutes; across the same 72 human-checked clips it scored a 12.75% Mandarin error rate in 23 seconds, versus 37.50% in 138 seconds for a larger mainstream open-source model. With an NVIDIA GPU you can turn on a dedicated acceleration path that fails clearly instead of quietly falling back to CPU.',
           ],
         },
         {
@@ -812,11 +812,11 @@ export const CASES = [
           shotAlt: 'The Wanxiang result page (in Chinese): the transcribed text on the left, ready to copy or download; the playable video on the right',
         },
         {
-          h: 'Local-first security; AI suggests in context only',
-          nav: 'Security & edit',
+          h: 'Files stay local; the original stays untouched',
+          nav: 'Editing',
           p: [
-            'The desktop shell pairs Tauri 2 (Rust) and React with a local FastAPI service bound only to a random loopback port and a short-lived per-launch token; installers and runtime packs ship with SHA-256 checksums and build provenance.',
-            'AI proofreading flags only clear errors in context, adds extra guards around numbers and units, and saves a separate copy only after you confirm each change—the original is never touched. Long transcripts can also generate an on-demand AI summary with supporting passages saved separately, leaving the final call to you.',
+            'Fetching and transcription happen on your machine, the local service accepts only this computer with a fresh token on every launch, and installers and runtime packs include checksums so every file is verifiable.',
+            'AI proofreading highlights only clear typos in context and treads carefully around numbers and units; a separate proofread copy is saved only after you confirm each change, leaving the original untouched. Long transcripts can also generate a sourced summary on demand, keeping the final call in your hands.',
           ],
         },
         {

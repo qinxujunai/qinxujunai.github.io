@@ -1195,26 +1195,29 @@ main {
 }
 
 @media (min-width: 734px) {
+  .sub-theme {
+    display: inline-flex !important;
+  }
+}
+
+@media (min-width: 1024px) {
   .sub-links {
     display: flex !important;
-    gap: 22px;
-    margin-right: 18px;
+    gap: 20px;
+    margin-right: 16px;
     font-size: 12px;
   }
 
   .sub-links a {
     color: var(--ink);
     opacity: 0.72;
+    white-space: nowrap;
   }
 
   .sub-links a:hover,
   .sub-links a[aria-current] {
     opacity: 1;
     text-decoration: none;
-  }
-
-  .sub-theme {
-    display: inline-flex !important;
   }
 }
 
