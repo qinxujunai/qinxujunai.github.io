@@ -3199,14 +3199,14 @@ html:not(.js) .book + .book {
 /* The ending letter and contact lead-in. */
 .ending .letter {
   max-width: 30em;
-  margin: 0 auto 56px;
+  margin: 0 auto 40px;
   text-align: center;
 }
 
 .end-rule {
   width: 40px;
   height: 1px;
-  margin: 0 auto 48px;
+  margin: 0 auto 40px;
   background: var(--hairline);
 }
 
@@ -3215,19 +3215,9 @@ html:not(.js) .book + .book {
 }
 
 .ending .letter h2 {
-  margin-bottom: 28px;
+  margin-bottom: 0;
   font-size: min(30px, 7.6vw);
   text-align: center;
-}
-
-.letter p {
-  font-size: 19px;
-  line-height: 1.75;
-  color: var(--body);
-}
-
-.letter p + p {
-  margin-top: 1em;
 }
 
 @media (min-width: 734px) {
@@ -3252,10 +3242,6 @@ html:not(.js) .book + .book {
   .contact-head h2 {
     font-size: 32px;
   }
-
-  .letter p {
-    font-size: 21px;
-  }
 }
 
 /* v27.5: each book opens on WeChat Read. */
@@ -3277,7 +3263,6 @@ html:not(.js) .book + .book {
 }
 
 /* Normal CJK wrapping for body copy. */
-:lang(zh-CN) .letter p,
 :lang(zh-CN) .story p,
 :lang(zh-CN) .person-why,
 :lang(zh-CN) .who,
@@ -3286,10 +3271,6 @@ html:not(.js) .book + .book {
 :lang(zh-CN) .pr-q {
   word-break: normal;
   line-break: strict;
-}
-
-.letter p {
-  text-align: center;
 }
 
 .person .value + .book-k {

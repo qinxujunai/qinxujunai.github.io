@@ -212,11 +212,7 @@ export const content = {
     // (「用顶级文笔……不要生搬硬套」). No career history or graduation year; no 「你」 at the reader.
     letter: {
       title: '天行健，君子以自强不息',
-      body: [
-        '时代正把前所未有的工具交到普通人手里，世界很大，好问题还很多。',
-        '此去山高水长，不问终局，只管把想做的事一件件做成，看看人能走多远，能看见怎样的风景。',
-        '日拱一卒，无有尽；功不唐捐，终入海。',
-      ],
+      body: [],
     },
     cardLabel: '秦徐俊的名片',
     qrAlt: '秦徐俊的微信二维码',
@@ -407,11 +403,7 @@ export const content = {
     contactLead: 'AI, products, whatever you’re building',
     letter: {
       title: 'As heaven moves on, ceaselessly, so the noble keep striving',
-      body: [
-        'This era has placed extraordinary tools in ordinary hands. The world is vast, and the questions worth asking have only begun.',
-        'Ahead lies a long road. Without hurrying for an ending, I simply want to build what matters, one thing at a time, and see how far a person can go and what landscapes wait ahead.',
-        'One small step each day, without end; no effort is made in vain.',
-      ],
+      body: [],
     },
     cardLabel: 'Qin Xujun’s card',
     qrAlt: 'Qin Xujun’s WeChat QR code',

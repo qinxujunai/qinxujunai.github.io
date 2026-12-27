@@ -542,8 +542,7 @@ function contact(c) {
   const l = c.letter;
   return `<section class="tile soft ending" id="contact" aria-labelledby="contact-title">
 <article class="letter reveal" aria-labelledby="letter-title">
-<h2 id="letter-title">${lines(c, bare(l.title))}</h2>
-${l.body.map((p) => `<p>${T(c, p)}</p>`).join('\n')}
+<h2 id="letter-title">${lines(c, bare(l.title))}</h2>${l.body.length ? '\n' + l.body.map((p) => `<p>${T(c, p)}</p>`).join('\n') : ''}
 </article>
 <div class="end-rule" aria-hidden="true"></div>
 <div class="reveal contact-head">
