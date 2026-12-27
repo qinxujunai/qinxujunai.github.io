@@ -371,7 +371,7 @@ export const content = {
         coach: 'Kai Shengwang',
         handle: 'Douyin: 凯圣王',
         who: 'Six years of sharing the basics of training',
-        course: '凯圣王-谭成义三分化 (three-day split)',
+        course: 'Kai Shengwang & Tan Chengyi Three-Day Split (凯圣王-谭成义三分化)',
         meta: 'Douyin series · 6 episodes · in Chinese',
         ep: 'Episode 1 · The plan · 21 min',
         desc: 'First how to choose the lifts, how to plan the cycle and why it is designed this way; then a full day at a time, with common mistakes shown from a third camera.',
@@ -394,10 +394,10 @@ export const content = {
 
 
     film: {
-      name: '来不及爱你',
+      name: 'Too Late to Love You (来不及爱你)',
       meta: 'An AI short film I directed · 57 sec',
-      play: 'Play 来不及爱你',
-      alt: '来不及爱你: in the ferry cabin she looks into the lens, eyes wet with tears',
+      play: 'Play Too Late to Love You',
+      alt: 'Too Late to Love You: in the ferry cabin she looks into the lens, eyes wet with tears',
       link: 'How it was made',
       url: 'https://qinxujunai.github.io/too-late-to-love-you/en/',
     },

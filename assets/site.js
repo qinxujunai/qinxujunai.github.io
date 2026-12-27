@@ -86,8 +86,8 @@
   if ('contentVisibility' in root.style) {
     var later = [].slice.call(document.querySelectorAll('.home .show, .home main > .tile:not(.hero)'));
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
-    var layOut = function () { var el = later.shift(); if (!el) return; el.style.contentVisibility = 'visible'; idle(layOut, { timeout: 1500 }); };
-    window.addEventListener('load', function () { idle(layOut, { timeout: 1500 }); });
+    var layOut = function () { var el = later.shift(); if (!el) return; el.style.contentVisibility = 'visible'; idle(layOut, { timeout: 800 }); };
+    idle(layOut, { timeout: 800 });
     // A jump within the page needs every section's real height first, or it lands short or long.
     var layAll = function () { var any = later.length; while (later.length) later.shift().style.contentVisibility = 'visible'; return any; };
     document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) layAll(); }, true);
@@ -197,7 +197,7 @@
         revealObserver.unobserve(entries[e].target);
       }
     }
-  }, { rootMargin: '0px 0px -8% 0px' });
+  }, { rootMargin: '0px 0px 40px 0px' });
   for (var q = 0; q < reveals.length; q++) revealObserver.observe(reveals[q]);
 
   // Numbers count up once when they come into view. The real value is already in the HTML.
