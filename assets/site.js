@@ -316,9 +316,11 @@
     };
     var loadPlayer = function () {
       if (window.qxjPlayerReady || /MicroMessenger/i.test(navigator.userAgent)) return;
+      film.controls = false;
       var s = document.createElement('script');
-      s.src = '/assets/player.js?v=1';
+      s.src = '/assets/player.js?v=2';
       s.async = true;
+      s.onerror = function () { film.controls = true; };
       document.head.appendChild(s);
     };
     film.addEventListener('play', arm);

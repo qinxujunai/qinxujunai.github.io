@@ -15,9 +15,12 @@
 
   var CSS = [
     '#film-watch{outline:none;user-select:none;-webkit-user-select:none}',
-    '#film-watch:fullscreen,#film-watch:-webkit-full-screen{width:100%;height:100%;max-width:none;border-radius:0;background:#000}',
-    '#film-watch:fullscreen video,#film-watch:-webkit-full-screen video{width:100%;height:100%;object-fit:contain}',
-    '#film-watch.is-fs.is-idle{cursor:none}',
+    '#film-watch:fullscreen{width:100%;height:100%;max-width:none;border-radius:0;background:#000}',
+    '#film-watch:-webkit-full-screen{width:100%;height:100%;max-width:none;border-radius:0;background:#000}',
+    '#film-watch:fullscreen video{width:100%;height:100%;object-fit:contain}',
+    '#film-watch:-webkit-full-screen video{width:100%;height:100%;object-fit:contain}',
+    '#film-watch.is-fs.is-idle,#film-watch.is-fs.is-idle video{cursor:none}',
+    '#film-watch.is-fs .vp-bar{padding:48px 28px 22px}',
     '.vp-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font:500 12px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;opacity:1;transition:opacity .25s ease}',
     '#film-watch.is-idle .vp-bar{opacity:0;pointer-events:none}',
     '.vp-seek{position:relative;height:20px;display:flex;align-items:center;cursor:pointer;touch-action:none}',
@@ -80,6 +83,7 @@
   }
 
   film.controls = false;
+  film.removeAttribute('controls');
   if (!wrap.hasAttribute('tabindex')) wrap.setAttribute('tabindex', '0');
 
   var bar = el('div', 'vp-bar');
