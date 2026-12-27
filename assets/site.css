@@ -3196,22 +3196,10 @@ html:not(.js) .book + .book {
   margin: 12px 0 18px;
 }
 
-/* The ending letter and contact lead-in. */
+/* Ending letter */
 .ending .letter {
-  max-width: 30em;
-  margin: 0 auto 48px;
-  text-align: left;
-}
-
-.end-rule {
-  width: 40px;
-  height: 1px;
-  margin: 0 auto 48px;
-  background: var(--hairline);
-}
-
-.contact-head h2 {
-  font-size: min(28px, 7vw);
+  max-width: 34em;
+  margin: 0 auto 72px;
 }
 
 .ending .letter h2 {
@@ -3249,10 +3237,6 @@ html:not(.js) .book + .book {
     font-size: 40px;
   }
 
-  .contact-head h2 {
-    font-size: 32px;
-  }
-
   .letter p {
     font-size: 21px;
   }
@@ -3286,6 +3270,10 @@ html:not(.js) .book + .book {
 :lang(zh-CN) .pr-q {
   word-break: normal;
   line-break: strict;
+}
+
+.letter p {
+  text-align: justify;
 }
 
 .person .value + .book-k {

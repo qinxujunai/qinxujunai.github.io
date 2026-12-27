@@ -159,7 +159,7 @@
     var measure = document.createElement('canvas').getContext('2d');
     var line = 0, pos = 0, timer = null, running = false;
     var startCapsule = function () { demoBox.classList.add('is-starting'); pos = 0; if (pasted) pasted.textContent = ''; capsule.classList.remove('is-delivered'); typed.textContent = ''; capsule.style.width = '86px'; timer = setTimeout(step, 550); };
-    // Hold to talk (v0.3.12): F2 goes down at the start, stays down while the capsule writes, and comes up at the end.
+    // Hold to talk (v0.3.12).
     var step = function () {
       var chars = Array.from(lines[line]);
       if (pos <= chars.length) {

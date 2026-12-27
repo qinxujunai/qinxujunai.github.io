@@ -544,7 +544,6 @@ function contact(c) {
 <article class="letter reveal" aria-labelledby="letter-title">
 <h2 id="letter-title">${lines(c, bare(l.title))}</h2>${l.body.length ? '\n' + l.body.map((p) => `<p>${T(c, p)}</p>`).join('\n') : ''}
 </article>
-<div class="end-rule" aria-hidden="true"></div>
 <div class="reveal contact-head">
 <h2 id="contact-title">${T(c, bare(c.contactHeadline))}</h2>
 <p class="sub">${clauses(c, bare(c.contactLead), true)}</p>
