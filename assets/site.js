@@ -314,13 +314,22 @@
       var p = film.play();
       if (p && p.catch) p.catch(function () { setLoad(false); });
     };
+    var loadPlayer = function () {
+      if (window.qxjPlayerReady || /MicroMessenger/i.test(navigator.userAgent)) return;
+      var s = document.createElement('script');
+      s.src = '/assets/player.js?v=1';
+      s.async = true;
+      document.head.appendChild(s);
+    };
     film.addEventListener('play', arm);
+    film.addEventListener('play', loadPlayer, { once: true });
     film.addEventListener('error', next);
     film.addEventListener('progress', function () { arrived = true; clearTimeout(guard); });
     film.addEventListener('loadedmetadata', function () { clearTimeout(guard); });
     film.addEventListener('pause', function () { clearTimeout(guard); setLoad(false); });
     filmCover.addEventListener('click', function () {
       hideCover();
+      loadPlayer();
       start();
     });
   }
