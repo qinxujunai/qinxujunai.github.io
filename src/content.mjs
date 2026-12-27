@@ -212,7 +212,11 @@ export const content = {
     // (「用顶级文笔……不要生搬硬套」). No career history or graduation year; no 「你」 at the reader.
     letter: {
       title: '天行健，君子以自强不息',
-      body: [],
+      body: [
+        '大学时，我也曾迷茫，向自己觉得有答案的人求教，却没有等到回音。后来尝试过许多事，慢慢明白：有些答案要在行动中寻找。',
+        '迷茫的时候，我会读书、学一门技能、锻炼身体。路上听视频和播客，想不通的事，就和 Claude、ChatGPT 慢慢聊。读过的书、听过的话、做过的事，一点点成为自己的经验。',
+        '我相信真诚，也珍惜自己的能量。比起急着给自己一个定义，我更想把时间花在想做的事情上。日拱一卒，无有尽；功不唐捐，终入海。',
+      ],
     },
     cardLabel: '秦徐俊的名片',
     qrAlt: '秦徐俊的微信二维码',
@@ -403,7 +407,11 @@ export const content = {
     contactLead: 'AI, products, whatever you’re building',
     letter: {
       title: 'As heaven moves on, ceaselessly, so the noble keep striving',
-      body: [],
+      body: [
+        'At university, I often felt lost. I asked people I thought had the answers, but heard nothing back. After trying many things, I slowly understood that some answers are found by doing.',
+        'When I feel lost, I read, learn a skill and exercise. I listen to videos and podcasts on the way, and talk through difficult questions with Claude and ChatGPT. What I read, hear and do gradually becomes my own experience.',
+        'I believe in sincerity and in protecting my energy. Rather than rushing to define myself, I would rather spend my time on the things I want to do. One small step each day, without end; no effort is made in vain.',
+      ],
     },
     cardLabel: 'Qin Xujun’s card',
     qrAlt: 'Qin Xujun’s WeChat QR code',
