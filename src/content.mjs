@@ -28,7 +28,7 @@ export const content = {
     // v24 (2026-10-23): he chose 「做法」 over 「想法」: a method others can follow is worth more than an opinion.
     lede: '我用 AI 做东西，也把做法分享出来',
     // his words (ai.vibecoding hero.subtitle, May 2026), with 让你 → 让人 at his request: the home page speaks to everyone.
-    now: '让 AI 负责拆解、生成与验证，让人守住目标、边界与品味',
+    now: '让 AI 负责执行，让人守住目标与品味',
     addWechat: '加我微信',
     navWechat: '加微信',
     seeWork: '看看作品',
@@ -213,9 +213,9 @@ export const content = {
     letter: {
       title: '天行健，君子以自强不息',
       body: [
-        '大学时，我也曾迷茫，向觉得有答案的人求教，却没等到回音。后来从第一次打开终端、做出第一个小工具开始，才慢慢明白：很多答案不在别人的嘴里，而在动手的过程里。',
-        'AI 把执行的门槛压得很低，但人终究问不出认知以外的问题。读书、练身体、和清醒的人深聊、在真实世界里试错——越往后走，越觉得所知甚少，也越不想把时间留给平行时空里那个「我本可以」。',
-        '我相信真诚，也珍惜自己的能量。比起急着给自己贴一个标签，我更想知道：一个普通人，靠长期的学习、实践和创造，究竟能走多远。日拱一卒，无有尽；功不唐捐，终入海。',
+        '时代正把前所未有的工具交到普通人手里，世界很大，好问题还很多。',
+        '此去山高水长，不问终局，只管把想做的事一件件做成，看看人能走多远，能看见怎样的风景。',
+        '日拱一卒，无有尽；功不唐捐，终入海。',
       ],
     },
     cardLabel: '秦徐俊的名片',
@@ -270,7 +270,7 @@ export const content = {
     org: 'qinxujunai.github.io',
     portraitAlt: 'Photo of Qin Xujun',
     lede: 'I build things with AI, and share how I do it',
-    now: 'Let AI decompose, generate, and verify, while people keep the goal, the boundaries, and the taste', // his words, adapted
+    now: 'AI handles execution; people keep the vision and taste', // his words, adapted
     addWechat: 'Add me on WeChat',
     navWechat: 'WeChat',
     seeWork: 'See what I’ve made',
@@ -408,9 +408,9 @@ export const content = {
     letter: {
       title: 'As heaven moves on, ceaselessly, so the noble keep striving',
       body: [
-        'At university, I often felt lost, asking people I thought had the answers and hearing nothing back. It was only after opening a terminal for the first time and shipping small tools of my own that I understood: most answers are not borrowed from others, they are found by doing.',
-        'AI has made execution cheap, yet nobody can ask a question beyond what they already see. Reading, training, talking deeply with clear-headed people, and testing ideas in the real world—the further I go, the less I feel I know, and the less willing I am to leave life to a parallel version of myself called “I could have.”',
-        'I believe in sincerity and in protecting my energy. Rather than rushing to put a label on myself, I want to find out how far an ordinary person can go through decades of learning, practice and building. One small step each day, without end; no effort is made in vain.',
+        'This era has placed extraordinary tools in ordinary hands. The world is vast, and the questions worth asking have only begun.',
+        'Ahead lies a long road. Without hurrying for an ending, I simply want to build what matters, one thing at a time, and see how far a person can go and what landscapes wait ahead.',
+        'One small step each day, without end; no effort is made in vain.',
       ],
     },
     cardLabel: 'Qin Xujun’s card',

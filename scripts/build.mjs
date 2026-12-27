@@ -38,7 +38,7 @@ const esc = (s) =>
 // Only words that appear on these pages (pruned 2026-11-08: 80 were left over from earlier versions). A profile
 // build adds its own through `keep`.
 const KEEP = [
-  '值得看的', '一页读完', '让 AI 负责拆解、生成与验证', '让人守住目标、边界与品味', '几分钟读完', '不算送达', '完整录音', '不用显卡', 'Jack 叔叔', 'easy-vibe',
+  '值得看的', '一页读完', '让 AI 负责执行', '让人守住目标与品味', '几分钟读完', '不算送达', '完整录音', '不用显卡', 'Jack 叔叔', 'easy-vibe',
   'ai.vibecoding', '凯圣王', '谭成义', '三分化', '鲁大魔', '天行健', '日拱一卒', '功不唐捐', 'ChatGPT', '学技能', '秦徐俊', '万象成文', '小宇宙', '小红书',
   '公众号', '剪贴板', '终稿', '离线', '受监督', '子进程', '原生绘制', '我用 AI 做东西', '光标处', '无需登录', '逐字回读', '冒烟测试', '代码签名', '安全提示',
   ...(PROFILE?.keep || []),
@@ -545,14 +545,15 @@ function contact(c) {
 <h2 id="letter-title">${lines(c, bare(l.title))}</h2>
 ${l.body.map((p) => `<p>${T(c, p)}</p>`).join('\n')}
 </article>
-<div class="reveal">
+<div class="end-rule" aria-hidden="true"></div>
+<div class="reveal contact-head">
 <h2 id="contact-title">${T(c, bare(c.contactHeadline))}</h2>
 <p class="sub">${clauses(c, bare(c.contactLead), true)}</p>
 </div>
 <div class="namecard-stage">
 <div class="namecard" role="group" aria-label="${esc(c.cardLabel)}" data-tilt>
 <div class="nc-card-row">
-<div class="nc-left">${signatureRef('nc-sig')}<p class="nc-wx">${esc(c.wechatLabel)} ${esc(c.wechatId)}</p></div>
+<div class="nc-left">${signatureRef('nc-sig')}<div class="nc-meta"><p class="nc-site">${esc(c.org)}</p><p class="nc-wx">${esc(c.wechatLabel)} · ${esc(c.wechatId)}</p></div></div>
 <div class="nc-qr"><img class="qr" src="/assets/wechat-qr.png" width="232" height="232" alt="${esc(c.qrAlt)}" decoding="async"></div>
 </div>
 </div>
@@ -679,8 +680,10 @@ ${cs.image ? `<div class="case-frame">${frame(c, { key: cs.image.key, alt: t.ima
 <h2 class="visually-hidden" id="results-title">${L.results}</h2>
 <dl class="facts">
 ${t.results.map((r) => {
-  const v = r.stat ? statValue(cs.slug, r.stat) : r.v;
-  return `<div><dt>${dates(T(c, r.l))}</dt><dd${typeof v === 'number' ? ` data-count="${v}"` : ''}>${r.stat ? LIVE(statText(v)) : statText(v)}</dd></div>`;
+  const v = r.stat ? statValue(cs.slug, r.stat) : r.signal ? signal[r.signal] : r.v;
+  const liveItem = Boolean(r.stat || r.signal);
+  const text = `${statText(v)}${r.suffix || ''}`;
+  return `<div><dt>${dates(T(c, r.l))}</dt><dd${typeof v === 'number' && !r.suffix ? ` data-count="${v}"` : ''}>${liveItem ? LIVE(text) : text}</dd></div>`;
 }).join('\n')}
 </dl>
 ${live ? `<p class="footnote">${LIVE(dates(T(c, L.liveNote(stats[cs.slug].checked || stats[cs.slug].updated))))}</p>` : ''}

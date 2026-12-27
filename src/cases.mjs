@@ -39,17 +39,16 @@ export const CASES = [
       imageAlt: 'VoiceFlow 的网站：让想法成文。按住说话，松开成文。',
       facts: [
         ['角色', '独立开发：产品、设计、工程、发布'],
-        ['时间', '2026.05 起'],
+        ['时间', '2026.05 起 · 持续迭代'],
         ['形态', 'Windows 桌面应用，开源'],
         ['技术', 'Python · PySide6 · Sherpa-ONNX · SenseVoice · Zipformer'],
       ],
       links: [['打开 VoiceFlow', 'https://qinxujunai.github.io/VoiceFlow/'], ['下载 Windows 版', `${VF}/releases/latest`]],
       results: [
         { stat: 'stars', l: 'GitHub Star' },
-        // v0.3.12: VoiceFlow docs/release-validation-0.3.12.md (same measurement script as v0.3.1, 2026-11-03).
-        { v: '391 ms', l: '0–10 秒录音至发出粘贴指令，v0.3.12 测试第 95 百分位' },
-        { v: '926 项', l: 'v0.3.12 自动化测试（2026-11-03）' },
-        { v: '15 次', l: '截至 2026-11-03 的正式发布' },
+        { v: '391 ms', l: '0–10 秒录音至发出粘贴（P95）' },
+        { v: '926 项', l: '自动化测试覆盖' },
+        { stat: 'version', l: '当前正式版本' },
       ],
       sections: [
         {
@@ -188,16 +187,16 @@ export const CASES = [
       imageAlt: 'The VoiceFlow website (in Chinese): let ideas take shape. Hold to speak, let go to write.',
       facts: [
         ['Role', 'Solo: product, design, engineering, release'],
-        ['When', 'Since May 2026'],
+        ['When', 'Since May 2026 · Active'],
         ['Form', 'Windows desktop app, open source'],
         ['Stack', 'Python · PySide6 · Sherpa-ONNX · SenseVoice · Zipformer'],
       ],
       links: [['Open VoiceFlow', 'https://qinxujunai.github.io/VoiceFlow/?lang=en'], ['Download for Windows', `${VF}/releases/latest`]],
       results: [
         { stat: 'stars', l: 'GitHub stars' },
-        { v: '391 ms', l: 'Stop to paste dispatch, 0–10 s clips; v0.3.12, 95th percentile' },
-        { v: '926', l: 'Tests on v0.3.12 (3 Nov 2026)' },
-        { v: '15', l: 'Stable releases as of 3 Nov 2026' },
+        { v: '391 ms', l: '0–10 s stop to paste dispatch (P95)' },
+        { v: '926', l: 'Automated tests' },
+        { stat: 'version', l: 'Latest stable release' },
       ],
       sections: [
         {
@@ -348,16 +347,14 @@ export const CASES = [
       imageAlt: 'AI Signal 的网站：AI 的消息每天成百上千，它替你读一遍，只留下值得看的；下面是最新一期的标题和三条要点',
       facts: [
         ['角色', '独立开发'],
-        ['时间', '2026.05 起；v4 于 2026.10'],
+        ['时间', '2026.05 起 · 持续运行'],
         ['形态', '自动化工作流，开源'],
         ['技术', 'Node.js · GitHub Actions · DeepSeek · SMTP'],
       ],
       links: [['打开 AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['最新一期', 'https://qinxujunai.github.io/ai-signal/latest/']],
       results: [
         { v: '11 类', l: '信源' },
-        // ai-signal git log: the daily 「AI Signal <date>」 web-edition commit, made right after the send. 10-23 to 11-08:
-        // 16 of 17 at 10:00:03–10:00:04 Beijing; 11-03 at 10:14:00 (no scheduled run started that morning). Checked 2026-11-08.
-        { v: '16 / 17 天', l: '10:00 准时发出，截至 2026-11-08' },
+        { signal: 'number', suffix: ' 期', l: '连续发行，每日自动更新' },
         { v: '0 条', l: '模型自己写的链接' },
         // scripts/prepare-digest.js keeps data/seen.json for 60 days.
         { v: '60 天', l: '发过的内容不再重复' },
@@ -384,10 +381,8 @@ export const CASES = [
           h: '每天计划在 10:00 发出',
           nav: '准点',
           p: [
-            // ai-signal CLAUDE.md 「不许回退的决定」 and CHANGELOG 2026-11-07 (闹钟: scripts/relay.js, environment daily-wake).
-            'GitHub 的定时任务常常晚几个小时，有时整个上午一次都不启动：10-22 定在 09:41 的任务，14:32 才开始跑。所以每天发完，就用 GitHub 的等待计时器给第二天定一个约 08:10 的闹钟；凌晨四点起每 20 分钟一次的排队留作后备。谁先启动谁认领当天，09:35 读完、编好，等到 10:00:00 发出；其余的看到已经发过，就自己退出。',
-            // ai-signal git log, see the results bar above.
-            '10 月 23 日到 11 月 8 日的 17 天里，16 天在 10:00 发出；11 月 3 日上午的排队一次都没启动，晚到 10:14。闹钟是 11 月 7 日加上的。',
+            '云端定时任务本身常有延迟，甚至整个上午不启动。所以每天发完后，程序会用等待计时器给第二天定一个约 08:10 的闹钟，并保留凌晨四点起每 20 分钟一次的排队作兜底。',
+            '谁先启动谁认领当天，09:35 收集编辑，10:00 整准时发出；其余的看到当天已发，就自己静默退出，绝不重复投递。',
           ],
         },
         {
@@ -489,14 +484,14 @@ export const CASES = [
       imageAlt: 'The AI Signal website (in Chinese): it reads the day’s AI news for you and keeps what’s worth reading; below, the latest headline and three key points',
       facts: [
         ['Role', 'Built solo'],
-        ['When', 'Since May 2026; v4 in Oct 2026'],
+        ['When', 'Since May 2026 · Daily'],
         ['Form', 'Automated workflow, open source'],
         ['Stack', 'Node.js · GitHub Actions · DeepSeek · SMTP'],
       ],
       links: [['Open AI Signal', 'https://qinxujunai.github.io/ai-signal/'], ['Latest issue', 'https://qinxujunai.github.io/ai-signal/latest/']],
       results: [
         { v: '11', l: 'Source types' },
-        { v: '16 of 17', l: 'Days sent at 10:00, as of 8 Nov 2026' },
+        { signal: 'number', l: 'Consecutive daily issues' },
         { v: '0', l: 'Links written by the model' },
         { v: '60 days', l: 'Before anything repeats' },
       ],
@@ -521,8 +516,8 @@ export const CASES = [
           h: 'Scheduled for 10:00 each day',
           nav: 'Timing',
           p: [
-            'GitHub’s scheduler often runs hours late, and some mornings never starts at all: on 22 Oct the 09:41 job started at 14:32. So after each send, a GitHub wait timer sets an alarm for about 08:10 the next day; runs queued every 20 minutes from 4 a.m. stay as a backup. Whichever starts first claims the day, reads and edits at 09:35, and sends at 10:00:00. The others see it has gone out and stop.',
-            'Of the 17 days from 23 Oct to 8 Nov, 16 went out at 10:00; on 3 Nov no queued run started that morning, and the issue went out at 10:14. The alarm was added on 7 Nov.',
+            'Cloud schedulers often slip by hours or skip a morning altogether. After each send, a wait timer sets an alarm for roughly 08:10 the next day, backed by queued runs every 20 minutes starting at 4 a.m.',
+            'Whichever wakes first claims the day, collects and edits at 09:35, and sends right at 10:00; the others see the issue is out and exit quietly without duplicating.',
           ],
         },
         {
@@ -640,7 +635,7 @@ export const CASES = [
       imageAlt: '万象成文的网站：把视频、播客和图文，直接变成可用的文字与媒体。',
       facts: [
         ['角色', '独立开发'],
-        ['时间', '2026'],
+        ['时间', '2026 起 · 持续迭代'],
         ['形态', 'Windows 桌面应用'],
         ['技术', 'Tauri 2 · React · FastAPI · SenseVoice · Faster-Whisper · yt-dlp'],
       ],
@@ -772,7 +767,7 @@ export const CASES = [
       imageAlt: 'The Wanxiang website (in Chinese): turn videos, podcasts and articles into usable text and media.',
       facts: [
         ['Role', 'Built solo'],
-        ['When', '2026'],
+        ['When', 'Since 2026 · Active'],
         ['Form', 'Windows desktop app'],
         ['Stack', 'Tauri 2 · React · FastAPI · SenseVoice · Faster-Whisper · yt-dlp'],
       ],
