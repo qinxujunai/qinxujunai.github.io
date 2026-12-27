@@ -64,10 +64,11 @@ export const CASES = [
           ],
         },
         {
-          h: '快和准，交给两个模型',
+          h: '快、准、稳，背后是两套模型和克制的节奏',
           nav: '快和准',
           p: [
-            '边说边出字，需要一个流式小模型，可它不够准；准的模型，要等完整的录音。VoiceFlow 两个都用：小模型让你看着字一个个出来，停下的那一刻，SenseVoice 读完整段录音写出终稿，原地替换草稿。预览永远盖不掉终稿。',
+            '边说边出字需要轻量的流式模型，准确终稿则必须读完整段录音。VoiceFlow 把两条路彻底拆开：Zipformer 流式预览只追加、绝不回头改写已显示的字，连续两帧识别出共同前缀才上屏；说话自然停顿时，后台静默触发 18 秒分段预缓存。停下的那一刻，锁定 16 kHz / 16-bit 完整录音、立刻作废预览，由 SenseVoice Small int8 写出终稿原地替换。预览永远盖不掉终稿。',
+            '交互节奏同样克制：34 px 高的 Qt 原生胶囊按 48 ms 逐字淡出，首字零等待，积压时平滑加速到 17 ms；停下后前 350 ms 画面保持不动，避免每次短句都闪一下无意义的转圈，只有超过 350 ms 才切换为等待状态。',
           ],
           // 6 ms: VoiceFlow docs/release-performance-evidence-2026-08-11.md (v0.3.1, not re-measured since).
           // 391 / 493 ms: docs/release-validation-0.3.12.md, same script and buckets, re-measured 2026-11-03 for v0.3.12
@@ -79,11 +80,12 @@ export const CASES = [
           ],
         },
         {
-          h: '没核对过，就不算送达',
+          h: '把听写做成可恢复事务，按真实上屏验收',
           nav: '不丢字',
           p: [
-            '按下 Ctrl+V 不等于文字到了：窗口可能换了，剪贴板可能被别的程序占着。VoiceFlow 先把文字写进剪贴板、逐字读回核对，再确认停下那一刻的前台窗口，只粘贴一次，不盲目重试。',
-            '光标不在输入框里，文字也已经在剪贴板和本地历史里；没送到的录音留在这台电脑上，下次打开时提醒你找回。',
+            '按下 Ctrl+V 不等于文字送达：窗口可能切走，剪贴板可能被别的程序占用。VoiceFlow 把一次听写当作 7 态可恢复事务，音频回调零磁盘 IO，模型原文先过 SafeTextBoundary 只清控制符绝不改语义，写进剪贴板再逐字读回核对，确认停下那一刻的前台窗口后只粘贴一次，绝不盲目重试。',
+            '光标不在输入框里，文字也已经在剪贴板和本地历史里；未送达的录音留在本地磁盘，下次启动时主动提示找回。',
+            '2026 年 12 月，主线进一步在真实 Windows 桌面加入了「上屏探针」，在长聊天页与 CPU 满载场景下实测记事本和浏览器输入框：满载读不到焦点元素时改用窗口快照判断防误判切窗，直接上屏、剪贴板退为兜底，并按窗口、焦点与实际落盘文字验证是否真正送达。',
           ],
         },
         {
@@ -91,15 +93,8 @@ export const CASES = [
           nav: '稳定',
           p: [
             '声卡驱动和识别模型都是原生代码，任何一个卡死，整个应用都可能没反应。所以录音、预览、识别各跑在一个受监督的进程里，有心跳、有超时；哪个卡住只重启哪个，热键照常响应。',
+            '日常细节也按场景收口：本地词典维护专有名词与明确纠错；句末标点可按应用区分，聊天省去句号、写作保留标点，代码编辑器和终端默认保留原格式。',
           ],
-        },
-        {
-          h: '边界',
-          tech: true,
-          scope: {
-            do: ['快捷键触发的日常输入', '中文、英文和中英混说', '本机识别，安装后离线可用，无需登录', '自定义术语和明确纠错'],
-            dont: ['会议记录和说话人区分', '靠云端改写、润色', '没有足够语料之前，宣称准确率优于其他产品'],
-          },
         },
         {
           h: '架构',
@@ -111,20 +106,20 @@ export const CASES = [
           ],
           after: [
             '每个子进程都有心跳、有界队列和强制结束路径。驱动或模型卡死，只重启那一个进程，界面和热键照常响应。',
-            '每次听写都可以恢复。停下的那一刻，先锁定最后一段声音，预览随即作废，终稿只认对完整录音的识别结果。文字在剪贴板里核对无误、写进历史，才算完成；没送到的录音留在本机，下次启动时提醒找回。',
+            '每次听写都按 7 态可恢复事务执行（16 kHz / 16-bit 单声道每小时约 115 MB PCM；胶囊最多排队 256 字、显示 64 字、滞后超 600 ms 自动合并，保证长时间听写不拖垮界面）。停下的那一刻，先锁定最后一段声音，预览随即作废，终稿只认对完整录音的识别结果。文字在剪贴板里核对无误、写进历史，才算完成；没送到的录音留在本机，下次启动时提醒找回。',
           ],
         },
         {
-          h: '取舍',
+          h: '模型与取舍',
           tech: true,
           table: {
             head: ['决定', '原因', '放弃的方案'],
             rows: [
-              ['默认只带 SenseVoice 一个终稿模型', '同机、中英各一条公开样本上，它最快，也没有输；Qwen3-ASR 输出了繁体，Whisper 多出约 1 GB 却没有更好', '让用户在设置里自己挑模型'],
-              ['预览和终稿分开', '流式模型负责“快”，完整音频负责“准”，预览永远不能覆盖终稿', '一个模型同时管两件事'],
-              ['不接在线识别', '它会打破“离线”这个承诺', '更多模型、更高的上限'],
-              ['成功时不弹“已完成”', '文字已经出现在输入框里，再确认一次只会显得更慢', '每次都播一段确认动画'],
-              ['胶囊改用 Qt 原生绘制', '一个 34 px 高的小胶囊，不该带上整套 Chromium 运行时', '更省事的网页渲染'],
+              ['默认只带 SenseVoice Small int8', '同机四模型对比：SenseVoice 加载 1.77 s、中文 RTF 0.033、英文 0.036；Qwen3-ASR 0.6B int8 加载 5.05 s、中文 RTF 0.219 且输出繁体；Fun-ASR Nano 0.8B int8 出现病态单字输出直接淘汰；Whisper large-v3-turbo int8 中文 RTF 0.527、多出约 1 GB 权重仍没胜出', '在设置里堆一堆未过门禁的候选模型'],
+              ['预览与终稿彻底拆轨，按 48 ms / 350 ms 控节奏', '流式预览只追加共同前缀、绝不改写已显示的字；停顿期间后台做 18 s 分段预缓存；停下后前 350 ms 画面静止，避免短句无意义闪圈', '单模型硬扛，或实时改写已显示的字'],
+              ['按真实上屏结果验收，而不止核对剪贴板', '12 月实测发现长页面加 CPU 满载时焦点元素可能读不到；改用窗口快照判断避免误判切窗，满载时仍直接上屏、剪贴板作兜底，并用实际文字验证上屏', '发出 Ctrl+V 就当送达'],
+              ['胶囊用 Qt 原生绘制，成功时不播「已完成」', '34 px 高的小胶囊不该带上整套 Chromium 运行时；文字已经出现在输入框里，再播确认动画只会显得更慢', '套网页渲染并每次弹确认动画'],
+              ['纯本机离线，不接云端识别', '守住断网可用与隐私承诺；默认打包的模型权重固定版本并校验 SHA-256', '接云端 API 换取更大模型'],
             ],
           },
         },
@@ -164,7 +159,8 @@ export const CASES = [
             ['2026.10.28', 'v0.3.11：说话停顿时先在后台识别，停下后出字更快；长句接缝不再重复字；胶囊展开更平滑；862 项测试'],
             // VoiceFlow v0.3.12 (released 2026-11-03; docs/release-notes-0.3.12.md, 926 tests in docs/release-validation-0.3.12.md).
             ['2026.11.03', 'v0.3.12：按住 F2 或右 Ctrl 说话，松开结束，轻按仍可切换；粘贴发出后胶囊直接收起；长句分段处少出多余的句号，词库术语能还原拆开的写法；926 项测试'],
-            ['2026.12.26', '主线支持长页面满载直接上屏（剪贴板作兜底），按窗口、焦点与实际文字验证上屏，并更新 Apple 芯片测试环境（待下版打包发布）'],
+            ['2026.12.08', '主线新增真实桌面「上屏探针」，修复长聊天页加满载 CPU 时误判切窗，实现满载直接上屏、剪贴板兜底'],
+            ['2026.12.26', '主线升级为按窗口、焦点与实际文字验证上屏，并更新 Apple 芯片测试环境（待下版打包发布）'],
           ],
         },
         {
@@ -172,10 +168,9 @@ export const CASES = [
           nav: '还差什么',
           list: [
             '安装包还没有代码签名，Windows 会弹出安全提示。',
-            '正式版只支持 Windows 10 / 11。',
-            '中文、英文和混说的准确率还没有公开结论，要等足够的真实语料。',
-            '两个识别模型常驻，私有内存约 1 GB，仍然是一笔不小的成本。',
-            '已发布的 v0.3.12 仍以剪贴板核对为主；主线已实现按窗口、焦点与实际文字验证上屏，待下一正式版打包发布。',
+            '正式版目前支持 Windows 10 / 11；Apple 芯片测试环境已在主线更新，跨平台安装包尚未发布。',
+            '两个离线模型常驻，私有内存约 1 GB；中英文准确率暂不做公开承诺，需等足够的授权真实语料后再评。',
+            '公开下载的 v0.3.12 仍以剪贴板核对为主；长页面满载直接上屏与窗口、焦点、实际文字验真已并入主线，待下一正式版打包发布。',
           ],
         },
       ],
@@ -216,10 +211,11 @@ export const CASES = [
           ],
         },
         {
-          h: 'Speed and accuracy, split between two models',
+          h: 'Fast, accurate, calm: two models and disciplined pacing',
           nav: 'Two models',
           p: [
-            'Text that appears as you speak needs a small streaming model, which is not accurate enough; the accurate model needs the whole recording. VoiceFlow uses both: the small one lets you watch the words arrive, and the moment you stop, SenseVoice reads the full recording and writes the final text in place of the draft. The preview can never overwrite the final.',
+            'Live text needs a lightweight streaming model, while an accurate transcript needs the full recording. VoiceFlow splits the two paths cleanly: Zipformer preview only appends and never rewrites text already shown, committing a token only after consecutive frames agree on a common prefix; natural pauses trigger quiet 18-second background cache segments. The moment you stop, the 16 kHz / 16-bit recording is latched, the preview is dropped, and SenseVoice Small int8 writes the final text in place. The preview can never overwrite the final.',
+            'The pacing is just as disciplined: the 34-pixel native Qt capsule reveals confirmed characters every 48 ms—zero wait on the first character, speeding up to 17 ms under backlog—and holds still for the first 350 ms after stopping so short phrases never flash a pointless spinner.',
           ],
           metrics: [
             { v: '6 ms', l: 'F2 to the capsule on screen', g: 'Measured on v0.3.1' },
@@ -228,11 +224,12 @@ export const CASES = [
           ],
         },
         {
-          h: 'Not checked means not delivered',
+          h: 'A recoverable transaction, verified on screen',
           nav: 'No lost words',
           p: [
-            'Pressing Ctrl+V is not the same as delivering text: the window may have changed, another program may hold the clipboard. VoiceFlow writes the text to the clipboard, reads it back to check, confirms the window that was in front when you stopped, and pastes once, never blindly again.',
-            'If the cursor was not in a text box, the words are already on the clipboard and in local history; a recording that was not delivered stays on this computer and is offered back the next time you open it.',
+            'Pressing Ctrl+V is not the same as delivering text: the window may have changed, or another program may hold the clipboard. VoiceFlow treats each dictation as a 7-state recoverable transaction—zero disk IO inside the audio callback, raw text passed through SafeTextBoundary to strip control tokens without rewriting meaning, written and read back from the clipboard, and pasted once into the stop-time foreground window with no blind retries.',
+            'If the cursor was not in a text box, the words are already on the clipboard and in local history; any undelivered recording stays on disk and is offered back at the next launch.',
+            'In December 2026, the main branch added a real-desktop insertion probe tested against Notepad and browser inputs on long chat pages under full CPU load: when focus elements time out under load, a window snapshot prevents false window-switch detections, direct insertion stays on with the clipboard as fallback, and delivery is verified against the window, focus and actual text.',
           ],
         },
         {
@@ -240,15 +237,8 @@ export const CASES = [
           nav: 'Stability',
           p: [
             'Audio drivers and speech models are native code; if either hangs, the whole app can freeze. So recording, preview and recognition each run in a supervised process with a heartbeat and a timeout. Whichever stalls is restarted on its own, and the hotkey keeps responding.',
+            'Everyday details stay quiet too: a local dictionary handles proper nouns and explicit corrections, while end-of-sentence punctuation can follow the app—trimmed in chat, kept in writing, and left untouched in code editors and terminals.',
           ],
-        },
-        {
-          h: 'Scope',
-          tech: true,
-          scope: {
-            do: ['Everyday input from a hotkey', 'Chinese, English and both mixed', 'On-device recognition, offline after install, no account', 'Custom terms and explicit corrections'],
-            dont: ['Meeting notes or speaker separation', 'Cloud rewriting or polishing', 'Claims of beating other products before there is enough speech data'],
-          },
         },
         {
           h: 'How it’s built',
@@ -260,20 +250,20 @@ export const CASES = [
           ],
           after: [
             'Every worker has a heartbeat, a bounded queue and a hard kill path. If a driver or model hangs, only that process restarts; the window and the hotkey keep responding.',
-            'Every dictation can be recovered. Stopping locks in the last bit of audio, drops the preview, and trusts only SenseVoice’s pass over the full recording. It counts as done only when the clipboard checks out and history is written; anything undelivered stays on the machine and is offered back at the next launch.',
+            'Every dictation runs as a 7-state recoverable transaction (16 kHz / 16-bit mono takes ~115 MB PCM per hour; the capsule caps at 256 queued and 64 visible characters, coalescing lag past 600 ms so long sessions never stall the UI). Stopping locks in the last bit of audio, drops the preview, and trusts only SenseVoice’s pass over the full recording. It counts as done only when the clipboard checks out and history is written; anything undelivered stays on the machine and is offered back at the next launch.',
           ],
         },
         {
-          h: 'Trade-offs',
+          h: 'Models & trade-offs',
           tech: true,
           table: {
             head: ['Decision', 'Why', 'Given up'],
             rows: [
-              ['Ship one final model: SenseVoice', 'On one public Chinese and one English sample on the same machine, it was fastest and lost nothing; Qwen3-ASR returned Traditional Chinese, Whisper added about 1 GB without doing better', 'A model picker in settings'],
-              ['Separate preview from final text', 'The streaming model is for speed, the full recording is for accuracy, and the preview may never overwrite the final', 'One model doing both jobs'],
-              ['No online recognition', 'It would break the promise of working offline', 'More models and a higher ceiling'],
-              ['No “Done” on success', 'The text is already in the box; confirming it again only makes it feel slower', 'A confirmation animation every time'],
-              ['Paint the capsule natively in Qt', 'A 34-pixel capsule should not carry a whole Chromium runtime', 'The convenience of web rendering'],
+              ['Ship one final model: SenseVoice Small int8', 'Same-machine four-model test: SenseVoice loaded in 1.77 s (Chinese RTF 0.033, English 0.036); Qwen3-ASR 0.6B int8 took 5.05 s (Chinese RTF 0.219) and returned Traditional Chinese; Fun-ASR Nano 0.8B int8 produced pathological one-character output and was rejected; Whisper large-v3-turbo int8 ran at Chinese RTF 0.527 with ~1 GB extra weights without beating it', 'Bundling unpromoted experimental models in settings'],
+              ['Separate preview and final, paced at 48 ms / 350 ms', 'Streaming preview appends only confirmed prefixes and never rewrites shown words; natural pauses warm 18 s background cache segments; holding still for 350 ms on stop avoids pointless spinners on short phrases', 'One model doing both jobs, or rewriting live text'],
+              ['Verify actual on-screen insertion, not just the clipboard', 'December testing showed focus elements can time out on long pages under full CPU load; falling back to a window snapshot avoids false window-switch detections, keeps direct insertion working under load with the clipboard as fallback, and checks the actual text', 'Treating Ctrl+V dispatch as proof of delivery'],
+              ['Native Qt capsule, no “Done” confirmation', 'A 34-pixel capsule should not carry a whole Chromium runtime; when the text is already in the box, confirming it again only feels slower', 'Web rendering and a confirmation animation every time'],
+              ['Local-only, no online recognition', 'Keeps the offline and privacy promise intact; bundled model weights carry fixed revisions and SHA-256 verification', 'Cloud APIs for larger models'],
             ],
           },
         },
@@ -310,7 +300,8 @@ export const CASES = [
             ['2026.10.22', 'v0.3.10: settings redesigned after the system Settings app; words fade in as they’re recognised, and the final text replaces the draft in place; 829 tests'],
             ['2026.10.28', 'v0.3.11: recognition starts during a pause, so text arrives sooner after stopping; no repeated words at long-recording seams; a smoother capsule; 862 tests'],
             ['2026.11.03', 'v0.3.12: hold F2 or right Ctrl to speak and release to stop, and tap to toggle still works; the capsule fades once the paste is sent; fewer stray full stops where long dictation is joined, and split dictionary terms are restored; 926 tests'],
-            ['2026.12.26', 'Main branch adds direct insertion under heavy load (clipboard as fallback), verifies delivery by window, focus and actual text, and updates the Apple Silicon test setup (pending next release)'],
+            ['2026.12.08', 'Main branch adds a real-desktop insertion probe, fixes false window-switch detections on long chat pages under full CPU load, and keeps direct insertion working with the clipboard as fallback'],
+            ['2026.12.26', 'Main branch upgrades delivery verification to check window, focus and actual text, and updates the Apple Silicon test setup (pending next release)'],
           ],
         },
         {
@@ -318,10 +309,9 @@ export const CASES = [
           nav: 'Still missing',
           list: [
             'The installer is not code-signed yet, so Windows shows a warning.',
-            'The release supports Windows 10 and 11 only.',
-            'No public accuracy figures for Chinese, English or mixed speech until there is enough real speech to measure.',
-            'Keeping two recognizers resident costs about 1 GB of private memory.',
-            'The released v0.3.12 verifies the clipboard first; window, focus and actual-text verification are on main, pending the next packaged release.',
+            'Published releases support Windows 10 and 11; the Apple Silicon test setup is updated on main, with no cross-platform installer released yet.',
+            'Keeping two offline recognizers resident takes about 1 GB of private memory; no public accuracy claims for Chinese or English until there is enough authorized real speech to measure.',
+            'The released v0.3.12 verifies the clipboard first; direct insertion under load plus window, focus and actual-text verification are on main, pending the next packaged release.',
           ],
         },
       ],
@@ -383,10 +373,11 @@ export const CASES = [
           ],
         },
         {
-          h: '模型写不出一个假链接',
-          nav: '不造假',
+          h: '代码级反幻觉编辑部：链接和数字都编不出来',
+          nav: '反幻觉',
           p: [
-            '模型会编。让它自己写链接和数字，迟早会出现一个看起来很真的假链接。所以每条素材先编号，模型只能引用编号；链接、分数和 star 数由程序按编号填回，编号对不上就退回检查。',
+            '模型天生会编。让它直接写网址和统计，迟早会混进看起来很真的假链接或错数字。AI Signal 把 11 类信源先按类别编号（X 观点、R 社区、U 产品、P 论文、G 开源、M 模型），DeepSeek（deepseek-flash 开启深度思考）只输出 JSON 且只能引用编号，所有链接、分数和 star 数全部由代码按编号回填，规范化去掉追踪参数后全期禁止重复。',
+            '发信前还要过一道硬核代码验稿门禁：程序自动提取每条要闻与速览中所有大于等于 10 或带小数点的数字，逐个核对是否原样出自同一条原始素材的正文或摘要（刻意把点赞数和编号排除在证据池外）；同时用正则直接拦下「值得关注」「意义重大」「引发热议」「未来可期」等空话，并强制头条必须有实质摘要或原帖，不能光看标题脑补。任意一条不通过，直接停发。',
           ],
         },
         {
@@ -400,19 +391,12 @@ export const CASES = [
           ],
         },
         {
-          h: '白底黑字，一页读完',
-          nav: '版式',
+          h: '博采众长的极简一页，打开即读',
+          nav: '设计思考',
           p: [
-            '排版参照 Apple 的新闻邮件和 Stratechery：白底黑字，层级只靠字号、字重和留白，全期只有链接一种颜色。开头是当天最重要的一件事和三条「30 秒读完」，每条下面一行写着来源、讨论和信号强度。',
+            '结构吸收了三家成熟英文简报各自最管用的做法：TLDR AI 的短句直连原文、The Rundown AI 头条固定写「发生了什么」和「为什么重要」、Techmeme 的多源合并与热度聚合（这里收束为最多三点的信号强度 ●●○）。版式对标 Apple 新闻邮件与 Stratechery：白底黑字，层级全靠字号、字重和留白，全期只留链接一种颜色。',
+            '打开即读，无需登录、不埋追踪像素，也不用自己维护 X 或 YouTube 的 API key；每天同步生成网页永久存档和 RSS，每条消息直连原始出处。',
           ],
-        },
-        {
-          h: '边界',
-          tech: true,
-          scope: {
-            do: ['聚合公开信源', '按写死的编辑标准挑选、合并、改写', '每天一封邮件、一期网页版和 RSS，每条都附原文'],
-            dont: ['需要 X、YouTube 的 API key', '做 App 和账号体系', '追踪读者：没有像素，没有点击统计'],
-          },
         },
         {
           h: '架构',
@@ -422,7 +406,7 @@ export const CASES = [
             { t: '收集 · 09:35', n: ['X 上的 builder、播客（follow-builders）', 'OpenAI、Anthropic、DeepMind、Google AI、Qwen 等官方博客', 'Hacker News、Techmeme、Reddit（经 AINews 汇总）', '论文热榜、Hugging Face 热门模型、GitHub 趋势与正式发布、Product Hunt', '量子位、36氪', '去掉 60 天内发过的'] },
             { t: '编号', n: ['每条素材一个编号：H3、R1、M2…'] },
             { t: '编辑 · DeepSeek', n: ['按「三问」挑选，多来源合并', '只输出 JSON，只能引用编号'] },
-            { t: '回填', n: ['代码按编号填回链接、分数、star 数', '核对每个编号和三条中文速览', '编辑未通过就暂停发信，保留当天素材'] },
+            { t: '验稿与回填', n: ['代码按编号回填真实链接、分数与 star 数，规范化去重', '核对文中每个 ≥10 或小数数字是否原样出自同条素材正文', '拦截空话套话，强制头条必须有实质摘要而非仅靠标题', '任意一项未通过即 fail-closed 停发，保留当天素材与次日闹钟'] },
             { t: '送达 · 10:00', n: ['等到 10:00:00 发出，发之前再查一次今天发过没有', '邮件主题就是当天的标题', '同时发布网页版和往期'] },
           ],
           after: [
@@ -432,19 +416,19 @@ export const CASES = [
           ],
         },
         {
-          h: '取舍',
+          h: '模型与取舍',
           tech: true,
           table: {
             head: ['决定', '原因', '放弃的方案'],
             rows: [
-              ['模型只引用编号，不写链接', '每个链接和热度数字都能回查到原始素材', '让模型直接写，再事后校验'],
+              ['代码门禁 fail-closed：编号回填 + 数字同源核验', '模型不能写链接，所有 ≥10 或小数数字必须原样出自同条素材正文（排除点赞数和编号），每个链接规范化去重后可回查', '让模型直接写完再事后抽检'],
               ['每天发布一期网页版', '既是存档，也让定时任务不会因为 60 天无活动被暂停', '只发邮件，不留痕迹'],
               ['去掉 👍 / 👎 和追踪像素', '接收反馈的服务早已返回 404，留着就是坏链接', '假装有反馈回路'],
               ['Hacker News 改用 Algolia，按整词匹配', '旧做法只看首页 30 条，按子串匹配，「said」也会被当成 AI', '首页接口'],
               // ai-signal CLAUDE.md: of 22 scheduled runs a day only 3–5 start; the wait timer wakes on time without holding a machine.
               ['前一天定闹钟，凌晨排队作后备', '定时任务每天排 22 次，只启动 3 到 5 次；GitHub 的等待计时器到点就醒，等待时不占机器，不用另租服务器', '外部定时服务去触发'],
               ['Reddit 经 AINews 的每日汇总', '直接请求被 403；AINews 每天整理 Reddit 热帖，带讨论热度', '登录 Reddit 接口，要管账号和密钥'],
-              ['用 DeepSeek 的 flash 模型，开着深度思考', 'chat 模型 2026-07-24 已经退役；flash 是现在的版本，开着深度思考，想清楚再挑', '关掉深度思考，换更快的回答'],
+              ['用 DeepSeek 的 flash 模型，开启深度思考', 'deepseek-flash 替代已退役的 deepseek-chat；开深度思考先想清楚再按「选稿三问」挑，配合代码门禁兜住事实', '关掉深度思考换更快的回答'],
             ],
           },
         },
@@ -475,19 +459,18 @@ export const CASES = [
             // ai-signal CHANGELOG 2026-11-03 and 2026-11-07.
             ['2026.11.03', '更正第 15 期对一项研究结果和投资人估值判断的说法，更正说明留在那期网页上'],
             ['2026.11.07', '前一天定闹钟，10:00 不再只靠定时任务；修好 Reddit 信源，读不出时会报错；网站首页重做'],
+            ['2026.12.26', '补齐第 66 至 68 期中文速览并隔离投递配置，发信前改为先过编辑验稿门禁（26 项自动化测试）'],
+            ['2026.12.27', '按当天编号验稿并在剔除重复短讯后复查整期；早间验稿拦截停发时保留次日闹钟，允许核对原始素材后按时补发'],
           ],
         },
         {
           h: '还差什么',
           nav: '还差什么',
           list: [
-            '推文和播客仍依赖第三方的 follow-builders feed，它一停，这两类就会断。',
-            '准点靠前一天设好的闹钟；闹钟没设上，就退回凌晨排队，那天可能晚。',
-            // ai-signal CHANGELOG 2026-11-07 (parser read 0 posts without an error). Counted in ai-signal docs/archive:
-            // reddit.com links per issue, 10-23: 11; 10-24 to 11-07: 0 except 10-26 (1); 11-08: 12. Its own docs say 「11 天」, which is wrong.
-            'Reddit 依赖 AINews 的汇总：AINews 10 月下旬改了写法，10 月 24 日到 11 月 7 日的 15 期里，这一栏只出现过 1 条，当时没有发现。现在读不出会报错，但它停更，这一栏仍会空。',
-            '没有读者反馈回路；编辑标准只能靠人读了再改。',
-            '模型可能引错编号：链接是真的，但不一定配对。第一期里也还有「正面挑战」「标志性」这类编辑标准不允许的评语。',
+            '推文、播客与 Reddit 仍依赖外部公开聚合源（follow-builders 与 AINews）；读不出时现在会报错拦截，但若上游停更，对应栏目会空缺。',
+            '准点依靠前一天设好的等待闹钟；若闹钟未成功写入，会退回凌晨排队兜底，当天可能晚发。',
+            '暂无读者反馈回路，编辑标准仍靠人工抽读持续迭代。',
+            '编号回填能杜绝假链接，但极端情况下模型仍可能引错已有编号，或偶发偏评语化的措辞。',
           ],
         },
       ],
@@ -527,10 +510,11 @@ export const CASES = [
           ],
         },
         {
-          h: 'The model cannot write a fake link',
-          nav: 'No fakes',
+          h: 'Code-enforced editorial gate: neither links nor numbers can be invented',
+          nav: 'Anti-hallucination',
           p: [
-            'Models make things up. Let one write links and numbers and sooner or later a convincing fake appears. So every item gets an ID and the model may only cite IDs; code fills in links, scores and stars by ID, and an unknown ID blocks delivery.',
+            'Models make things up. Let one write URLs and statistics directly and convincing fakes or wrong numbers eventually slip in. AI Signal assigns every item from 11 source types a typed ID (X voices, R community, U products, P papers, G repos, M models). DeepSeek (deepseek-flash with thinking on) outputs JSON referencing IDs only; code fills in every link, score and star count, strips tracking parameters, and forbids duplicates across the issue.',
+            'Before anything sends, a strict editorial gate checks the draft: it extracts every number ≥ 10 or containing a decimal point and confirms each appears verbatim in that item’s own source text (deliberately excluding likes and IDs from the evidence pool), blocks empty hype phrases, and requires the lead story to carry a real summary or post rather than a bare headline. Any failure stops delivery.',
           ],
         },
         {
@@ -542,19 +526,12 @@ export const CASES = [
           ],
         },
         {
-          h: 'Black on white, one page',
-          nav: 'Layout',
+          h: 'Borrowed from the best, stripped to one page',
+          nav: 'Design',
           p: [
-            'The layout follows Apple’s newsletters and Stratechery: black on white, hierarchy from size, weight and space alone, and one colour, for links. It opens with the day’s one big thing and three “30 seconds” items; a line under each gives its source, discussion and signal strength.',
+            'The structure borrows the strongest single habit from three established English briefings: TLDR AI’s short lines linked straight to the source, The Rundown AI’s split of what happened and why it matters on the lead, and Techmeme’s multi-source clustering (distilled here into up to three signal dots ●●○). The layout follows Apple’s newsletters and Stratechery: black on white, hierarchy from size, weight and space alone, and one colour, for links.',
+            'Open and read right away: no accounts, no tracking pixels, and no X or YouTube API keys to maintain. Each day publishes a permanent web archive and RSS entry, with every item linked directly to its source.',
           ],
-        },
-        {
-          h: 'Scope',
-          tech: true,
-          scope: {
-            do: ['Aggregate public sources', 'Select, merge and rewrite to a fixed editorial brief', 'One email, one web issue and an RSS entry a day, every item linked'],
-            dont: ['Require X or YouTube API keys', 'Build an app or accounts', 'Track readers: no pixels, no click counting'],
-          },
         },
         {
           h: 'How it’s built',
@@ -564,7 +541,7 @@ export const CASES = [
             { t: 'Collect · 09:35', n: ['Builders on X and podcasts (follow-builders)', 'OpenAI, Anthropic, DeepMind, Google AI, Qwen and other lab blogs', 'Hacker News, Techmeme, Reddit (via AINews)', 'HF Daily Papers and trending models, GitHub Trending and releases, Product Hunt', 'QbitAI, 36Kr', 'Drop anything sent in the last 60 days'] },
             { t: 'Number', n: ['Every item gets an ID: H3, R1, M2…'] },
             { t: 'Edit · DeepSeek', n: ['Select by three questions, merge sources', 'JSON only, IDs only'] },
-            { t: 'Resolve', n: ['Code fills in links, scores and stars by ID', 'Check every ID and all three Chinese takeaways', 'Hold the email and keep the source material if editing fails'] },
+            { t: 'Verify & resolve', n: ['Code fills in real links, scores and stars by ID with canonical deduplication', 'Checks every number ≥ 10 or with a decimal appears verbatim in the cited source text', 'Blocks empty hype phrases and requires substantial source text for the lead', 'Any failure stops delivery (fail-closed), keeping the raw feed and next-day alarm'] },
             { t: 'Deliver · 10:00', n: ['Sent at 10:00:00, after checking once more that today hasn’t gone out', 'The subject line is the day’s headline', 'A web edition and archive go up the same day'] },
           ],
           after: [
@@ -574,18 +551,18 @@ export const CASES = [
           ],
         },
         {
-          h: 'Trade-offs',
+          h: 'Models & trade-offs',
           tech: true,
           table: {
             head: ['Decision', 'Why', 'Given up'],
             rows: [
-              ['The model cites IDs, never links', 'Each link and engagement count can be traced back to a source item', 'Let the model write them and check afterwards'],
+              ['Fail-closed code gate: ID resolution + verbatim number check', 'The model never writes links; every number ≥ 10 or with a decimal must match the cited source text (excluding likes and IDs), with canonical URL deduplication', 'Letting the model write freely and spot-checking afterwards'],
               ['Publish a web edition every day', 'It is the archive, and it keeps the schedule from being paused after 60 quiet days', 'Email only, no trace'],
               ['Remove 👍 / 👎 and the tracking pixel', 'The feedback service had been returning 404; keeping them meant broken links', 'Pretending there is a feedback loop'],
               ['Hacker News through Algolia, whole-word matching', 'The old code read 30 front-page stories and matched substrings, so “said” counted as AI', 'The front-page API'],
               ['An alarm set the day before, with runs queued from before dawn as backup', 'Of 22 scheduled runs a day only 3 to 5 start; a GitHub wait timer wakes on time without holding a machine, with no server to rent', 'An external scheduler triggering the run'],
               ['Reddit through AINews’ daily recap', 'Direct requests get a 403; AINews collects the hottest threads every day, with their activity', 'Logging in to Reddit’s API, with an account and keys to manage'],
-              ['DeepSeek’s flash model, with thinking on', 'The chat model was retired on 2026-07-24; flash replaces it, and with thinking on it thinks before it picks', 'Thinking off, for faster answers'],
+              ['DeepSeek’s flash model, with thinking on', 'deepseek-flash replaces the retired deepseek-chat; with thinking on it reasons before picking by the three editorial questions, backed by the code gate', 'Thinking off, for faster answers'],
             ],
           },
         },
@@ -613,17 +590,18 @@ export const CASES = [
             ['2026.10.23', 'v4.1: a website of its own that opens with what it is and the latest issue’s key points; RSS, an open-source licence and versioned releases'],
             ['2026.11.03', 'Issue 15’s account of a study’s result and of investors’ valuation views corrected, with the correction left visible on that issue’s page'],
             ['2026.11.07', 'An alarm set the day before, so 10:00 no longer rests on the scheduler alone; the Reddit source fixed, and it now reports when it reads nothing; a new homepage'],
+            ['2026.12.26', 'Rebuilt issues 66 to 68 with Chinese takeaways and isolated delivery config; editorial checks became a required gate before sending (26 automated tests)'],
+            ['2026.12.27', 'Validates drafts against same-day IDs and rechecks the full issue after dropping duplicate briefs; keeps the next-day alarm even when a morning check halts sending, allowing verified source drafts to ship on time'],
           ],
         },
         {
           h: 'Still missing',
           nav: 'Still missing',
           list: [
-            'Posts and podcasts still depend on the third-party follow-builders feed.',
-            'Punctuality rests on the alarm set the day before; if it is not set, the queued morning runs take over and that day may be late.',
-            'Reddit depends on the AINews recap: AINews changed its markup in late October, and across the 15 issues from 24 Oct to 7 Nov the section carried a single post before anyone noticed. A failed read is now reported, but if the recap stops, the section still goes empty.',
-            'There is no reader feedback loop; the editorial brief improves only when someone reads and edits it.',
-            'The model can cite the wrong ID: the link is real but may not match the item. The first issue still had phrases the brief forbids, like “a head-on challenge”.',
+            'Posts, podcasts and Reddit still rely on public aggregators (follow-builders and AINews); failed reads now raise an error and halt the issue, though an upstream shutdown would leave those sections empty.',
+            'Punctuality depends on the wait timer set the day before; if it fails to schedule, the queued morning runs take over and that day may go out late.',
+            'There is no reader feedback loop yet; the editorial brief still evolves through manual review.',
+            'ID resolution rules out fabricated links, though in edge cases the model can still cite an existing wrong ID or slip in evaluative phrasing.',
           ],
         },
       ],
@@ -688,36 +666,30 @@ export const CASES = [
           ],
         },
         {
-          h: '最快的转写，是不用转写',
-          nav: '先读字幕',
+          h: '能跳过转写就不转写，模型只按实测晋级',
+          nav: '速度与模型',
           p: [
-            '能读到平台字幕和页面正文，就直接用；没有，才在你的电脑上转写。默认的 SenseVoice 不用显卡，在普通 CPU 上一小时音频约两分钟转完；有 NVIDIA 显卡，还能更快。',
+            '最快的转写是不用转写：命中平台字幕或页面正文就直接提取；抓取小红书图文时直接读页面结构化数据，把单次传输从 521 KB 压到 2 KB，总耗时减少 30–40%。确实需要转写时，全部在本机完成。',
+            '选模型不追参数量，只看同样本硬测。CPU 默认 SenseVoice Small int8（实时率约 0.035，普通电脑约 2 分钟转完 1 小时音频）；有 NVIDIA 显卡时可显式切换独立进程的 FP32 CUDA 路线，初始化失败直接报错，绝不静默回退 CPU 假装加速。同一批 72 段人工标注语音实测，SenseVoice 普通话字错率 12.75%、用时 23 秒，对照 Faster-Whisper medium（CUDA float16，beam=1）的 37.50% 与 138 秒；同 989 秒 B 站课程实测 48.21 秒（RTF 0.049）对照 RTX 3060 上的 96.56 秒（RTF 0.098）。',
           ],
         },
         {
           h: '先给你文字，视频随后就到',
           nav: '先出文字',
           p: [
-            '以前要先下完整段原视频才能转写，几百 MB 的文件会把整件事拖到超时。现在先下音轨、马上出文字，原视频在后台按原画质补齐。一段 47 分钟的 B 站视频，25 秒出文字。',
+            '以前要先下完整段原视频才能转写，几百 MB 的大文件会把整件事拖到超时。现在把音轨与画轨拆开：先下轻音轨、马上出文字，后台再按 1280×692 原画质补齐原视频，拒绝拿 854×462 的低清分段流换速度。一段 47 分钟的 B 站视频，实测 25 秒出文字；改完后 60 条链接跑三轮，超时从 4 次降到 0 次。',
           ],
           // The app's own result page (Audio2Text docs/assets/result-video-desktop.png).
           shot: 'site-prod-wanxiang',
           shotAlt: '万象成文的结果页：左边是转写出的正文，可以复制、下载；右边是可以播放和下载的视频',
         },
         {
-          h: '原文，由你决定怎么改',
-          nav: 'AI 校对',
+          h: '本地优先，AI 只在上下文里提建议',
+          nav: '安全与校对',
           p: [
-            'AI 校对只指出明确的错，由你逐处确认，再另存一份校对版；原文一个字都不动。模型保证不了语义一定对，所以最后一步留给你。',
+            '桌面壳用 Tauri 2（Rust）+ React，本地 FastAPI 服务只监听随机本机端口并配每启短期令牌，运行包与安装包全部提供 SHA-256 校验与构建来源证明。',
+            'AI 校对只在上下文里标出明确的错，对数字和单位做额外保护，由你逐条确认后再另存一份校对版，原文一个字都不动；长内容也可在结果页按需生成附原文依据的 AI 摘要，同样单独保存，把最终判断留给你。',
           ],
-        },
-        {
-          h: '边界',
-          tech: true,
-          scope: {
-            do: ['音频、视频转文字', '图文链接提取正文和图片', '预览并下载原视频、原音频、图片和文本'],
-            dont: ['账号体系', '支付、套餐、积分', '多工作台、Agent 后台', '平台化配置中心'],
-          },
         },
         {
           h: '架构',
@@ -728,20 +700,19 @@ export const CASES = [
             { t: '取文字', n: ['平台字幕 → 页面正文 → 转写', '命中字幕或正文，就跳过转写', '视频先下音轨，马上出文字；原视频在后台补齐'] },
             { t: '转写', n: ['默认 SenseVoice，CPU 即可', '有 NVIDIA 显卡时可以走 CUDA', 'CPU 版和显卡版在不同进程里，互不干扰'] },
           ],
-          after: ['只有 Windows 桌面版：抓取和转写都在你自己的电脑上。'],
+          after: ['抓取、字幕读取和离线转写都在本机完成。2026 年 12 月主线已并入 Apple Silicon Mac 适配，并将抓取与服务依赖更新至 yt-dlp 2026.12.6 及配套组件。'],
         },
         {
-          h: '取舍',
+          h: '模型与取舍',
           tech: true,
           table: {
             head: ['决定', '原因', '放弃的方案'],
             rows: [
-              ['默认用 SenseVoice', '在 CPU 上，SenseVoice 的实时率约 0.035（1 小时音频约 2 分钟转完），Faster-Whisper medium 约 2.01。同一批 72 段人工标注的语音、都在显卡上跑 3 轮：普通话错误率 SenseVoice 12.75%、Whisper medium 37.50%，用时 23 秒对 138 秒', '默认上更大的模型'],
-              ['能读字幕和正文，就不转写', '最快的转写，是不用转写', '所有内容统一走转写'],
-              ['先出文字，原视频后台补齐', '旧的 4 次超时都卡在转写前下载完整原视频（样本 260 MB）；改完同一批链接三轮 0 次超时', '等原视频下完再转写'],
-              ['后台补的原视频仍取原画质', '只取分段流会更快，但同一段视频只有 854×462，原视频是 1280×692', '用清晰度换速度'],
-              ['小红书直接读页面里的结构化数据', '不再传整页 HTML：传输量从 521 KB 降到 2 KB，总耗时少 30–40%', '先抓整页，再解析'],
-              ['只做三件事', '账号、支付、工作台，会把一个工具变成一个平台', '做成平台'],
+              ['模型晋级立硬门禁，不追参数量', '候选模型必须过 72 样本 / 4 小时 / 3 轮人工标注基准：混合错误率降 ≥ 8% 或 P95 RTF 提速 ≥ 25%（且混合错误率恶化 ≤ 0.5 个百分点）、峰值显存 ≤ 5.2 GB、模型文件 ≤ 2 GB、零失败才允许替换默认', '凭热门榜单或参数大小盲换模型'],
+              ['CPU 跑 int8，CUDA 跑独立进程 FP32 且绝不静默回退', '两条路线独立进程隔离、互不干扰；显式启用 CUDA 若初始化失败直接报错，保证设备状态报告 100% 真实', '显卡报错时悄悄切回 CPU 假装加速'],
+              ['能读字幕就不转写，小红书直读结构化数据', '跳过多余转写；结构化提取将单页传输从 521 KB 降到 2 KB，总耗时减少 30–40%', '所有内容一律抓整页或强行转写'],
+              ['先出文字，后台按原画质补齐原视频', '消除 260 MB 样本导致的 4 次超时，同时守住 1280×692 原画质而不是 854×462 低清流', '等原视频下完再转写，或拿清晰度换速度'],
+              ['默认 SenseVoice，按需切换千问离线模型', '普通 CPU 上 SenseVoice 最轻快；2026 年 12 月主线新增千问（Qwen3-ASR）离线模型下载与手动切换，并在保存和加载前逐文件验真，防止同时间戳覆盖误判', '绑死单一模型，或依赖云端转写接口'],
             ],
           },
         },
@@ -759,7 +730,8 @@ export const CASES = [
             // Audio2Text v2.3.1 (2026-10-27, docs/platform-benchmark-20261027.md) and v2.3.2 (2026-10-28, docs/project-status.md).
             ['2026.10.27', 'v2.3.1：抓取组件 yt-dlp 更新；同一批 60 条链接重跑三轮，结果和 2.3.0 相同'],
             ['2026.10.28', 'v2.3.2：结果页可以手动生成 AI 摘要，附上原文依据，单独保存，不改原文'],
-            ['2026.12.26', '主线并入 Mac 适配与千问（Qwen3-ASR）离线模型下载及手动切换，模型保存加载前逐文件验真（待本机基准与打包发版）'],
+            ['2026.12.08', 'Apple Silicon Mac 适配并入主线，补齐上下文对照校对与窗口生命周期；抓取与服务依赖升至 yt-dlp 2026.12.6 及配套组件'],
+            ['2026.12.26', '主线新增千问（Qwen3-ASR）离线模型下载与手动切换，保存与加载前逐文件验真，并固定 Tauri 清单换行防打包指纹变化'],
           ],
         },
         {
@@ -780,10 +752,8 @@ export const CASES = [
           nav: '还差什么',
           list: [
             '安装包还没有代码签名，Windows 会弹出安全提示。',
-            // docs/platform-benchmark-20261022.md: 39 failures, kept in the denominator.
-            '三轮里还有 39 次没拿到：10 条不带分享参数的旧小红书链接读不到；2 条抖音作品分享接口返回空，原因还没查清，不能说登录就能解决；1 期小宇宙读不到内容。',
-            '英文的错误率还偏高。测评语料是香港的对话，代表不了方言、背景音乐和所有长视频；不用显卡的版本用的是另一套权重，还没做同样规模的测评。',
-            '已发布正式版仅支持 Windows；Mac 适配与千问离线模型已并入主线，待本机基准测试与签名打包。',
+            '跨平台提取受限于各平台公开接口与旧链接参数，部分失效或受限链接仍无法读取；英文、方言与强背景音场景的识别准确率还有提升空间，CPU 权重也尚未做与显卡版同规模的公开语料测评。',
+            '公开安装包目前仅提供 Windows 版；Apple Silicon Mac 适配与千问离线模型已并入主线，待本机基准测试与正式打包发布。',
           ],
         },
       ],
@@ -825,35 +795,29 @@ export const CASES = [
           ],
         },
         {
-          h: 'The fastest transcription is the one you skip',
-          nav: 'Subtitles first',
+          h: 'Skip transcription first; promote models by benchmarks alone',
+          nav: 'Speed & models',
           p: [
-            'If the platform has subtitles or the page has text, it uses them; only otherwise does it transcribe, on your computer. The default SenseVoice needs no GPU: an hour of audio takes about two minutes on an ordinary CPU, and less with an NVIDIA GPU.',
+            'The fastest transcription is the one you skip: when platform subtitles or page text exist, Wanxiang extracts them directly; for Xiaohongshu posts it reads structured page data straight out, cutting transfer from 521 KB to 2 KB and total time by 30–40%. When transcription is needed, it runs locally.',
+            'Model choices follow same-sample benchmarks rather than parameter count. CPU defaults to SenseVoice Small int8 (RTF ~0.035, about two minutes per hour of audio). An explicit CUDA route runs FP32 weights in an isolated process and fails loud rather than silently falling back to CPU. On the same 72 hand-transcribed clips, SenseVoice scored a 12.75% Mandarin character error rate in 23 s against Faster-Whisper medium (CUDA float16, beam=1) at 37.50% in 138 s; on a 989 s Bilibili course it finished in 48.21 s (RTF 0.049) versus 96.56 s (RTF 0.098) on an RTX 3060.',
           ],
         },
         {
           h: 'The text first, the video right behind',
           nav: 'Text first',
           p: [
-            'It used to download the whole original video before transcribing, and a few hundred megabytes could stall the job until it timed out. Now it fetches the audio, delivers the text at once, and completes the original video, at full quality, in the background. A 47-minute Bilibili video: text in 25 seconds.',
+            'It used to download the whole original video before transcribing, and a few hundred megabytes could stall the job until it timed out. Now audio and video split apart: it fetches the light audio track to deliver text immediately, then fills in the full 1280×692 original video in the background instead of settling for an 854×462 split stream. A 47-minute Bilibili video yields text in 25 seconds; across 60 links and three rounds, timeouts dropped from 4 to 0.',
           ],
           shot: 'site-prod-wanxiang',
           shotAlt: 'The Wanxiang result page (in Chinese): the transcribed text on the left, ready to copy or download; the playable video on the right',
         },
         {
-          h: 'Your original, changed only as you decide',
-          nav: 'Proofreading',
+          h: 'Local-first security; AI suggests in context only',
+          nav: 'Security & edit',
           p: [
-            'AI proofreading flags only clear errors; you confirm each one and save a separate proofread copy, and the original is never touched. A model cannot guarantee meaning, so the last step is yours.',
+            'The desktop shell pairs Tauri 2 (Rust) and React with a local FastAPI service bound only to a random loopback port and a short-lived per-launch token; installers and runtime packs ship with SHA-256 checksums and build provenance.',
+            'AI proofreading flags only clear errors in context, adds extra guards around numbers and units, and saves a separate copy only after you confirm each change—the original is never touched. Long transcripts can also generate an on-demand AI summary with supporting passages saved separately, leaving the final call to you.',
           ],
-        },
-        {
-          h: 'Scope',
-          tech: true,
-          scope: {
-            do: ['Transcribe audio and video', 'Extract article text and images', 'Preview and download original video, audio, images and text'],
-            dont: ['Accounts', 'Payments, plans or credits', 'Workspaces or an agent console', 'A platform-style settings center'],
-          },
         },
         {
           h: 'How it’s built',
@@ -864,20 +828,19 @@ export const CASES = [
             { t: 'Get the text', n: ['Platform subtitles → page text → transcription', 'If subtitles or text exist, skip transcription', 'Video: fetch the audio first and deliver the text; the original video follows in the background'] },
             { t: 'Transcribe', n: ['SenseVoice on CPU by default', 'CUDA on an NVIDIA GPU, when there is one', 'CPU and GPU runtimes in separate processes'] },
           ],
-          after: ['There is only the Windows app: fetching and transcribing both happen on your own computer.'],
+          after: ['Fetching, subtitle reading and offline transcription all run locally. In December 2026 the main branch merged Apple Silicon Mac support and updated extraction dependencies to yt-dlp 2026.12.6 and its companion stack.'],
         },
         {
-          h: 'Trade-offs',
+          h: 'Models & trade-offs',
           tech: true,
           table: {
             head: ['Decision', 'Why', 'Given up'],
             rows: [
-              ['SenseVoice by default', 'On a CPU, SenseVoice runs at a real-time factor of about 0.035 (an hour of audio in about two minutes) versus about 2.01 for Faster-Whisper medium. On the same 72 hand-transcribed clips, both on a GPU, three rounds: Mandarin character error rate 12.75% for SenseVoice and 37.50% for Whisper medium, in 23 s against 138 s', 'A bigger default model'],
-              ['Use subtitles and page text when they exist', 'The fastest transcription is the one you skip', 'Transcribe everything'],
-              ['Text first, original video in the background', 'All 4 old timeouts were waiting for the whole original video (a 260 MB sample) before transcription; with the change, the same links ran three rounds with no timeouts', 'Wait for the video, then transcribe'],
-              ['The background video keeps the original quality', 'The split streams alone are faster, but the same video came out at 854×462 instead of the original 1280×692', 'Trading resolution for speed'],
-              ['Read Xiaohongshu’s structured page data directly', 'No full-page HTML: transfer fell from 521 KB to 2 KB and total time by 30–40%', 'Fetch the page, then parse it'],
-              ['Do three things only', 'Accounts, payments and workspaces turn a tool into a platform', 'Becoming a platform'],
+              ['Hard benchmark gates for model promotion', 'A candidate must pass 72 clips / 4 hours / 3 rounds of human references: ≥ 8% lower mixed error or ≥ 25% faster P95 RTF (mixed error ≤ +0.5 pp), ≤ 5.2 GB VRAM, ≤ 2 GB model size, and zero failures before replacing the default', 'Chasing leaderboards or parameter counts'],
+              ['int8 on CPU, isolated FP32 CUDA with no silent fallback', 'The two runtimes live in separate processes; an explicit CUDA launch fails loudly if initialization breaks so reported device status stays truthful', 'Silently falling back to CPU while pretending GPU ran'],
+              ['Subtitles first; structured data on Xiaohongshu', 'Skips redundant transcription; reading structured page data cut transfer from 521 KB to 2 KB and total time by 30–40%', 'Fetching full HTML or transcribing everything blindly'],
+              ['Text first, full-quality video in the background', 'Eliminated 4 timeouts caused by a 260 MB pre-download while keeping 1280×692 original resolution instead of an 854×462 split stream', 'Waiting for the full video, or trading resolution for speed'],
+              ['SenseVoice by default, with optional offline Qwen3-ASR', 'SenseVoice stays fast on an ordinary CPU; in December 2026 the main branch added optional offline Qwen3-ASR download and manual switching, verifying every file before save and load to avoid same-timestamp overwrite mistakes', 'Locking into one model or relying on a cloud transcription API'],
             ],
           },
         },
@@ -892,7 +855,8 @@ export const CASES = [
             ['2026.10.23', 'v2.3.0: AI proofreading, GPU acceleration, an estimate of the time left; video text first, the original in the background'],
             ['2026.10.27', 'v2.3.1: yt-dlp updated; the same 60 links rerun three times, with the same results as 2.3.0'],
             ['2026.10.28', 'v2.3.2: an AI summary on request, with the source passages, saved separately from it'],
-            ['2026.12.26', 'Main branch merges Mac support and optional offline Qwen3-ASR download/switching with per-file verification before save and load (pending local benchmark and release)'],
+            ['2026.12.08', 'Apple Silicon Mac support merged to main with in-context proofreading and window lifecycle polish; extraction and server dependencies updated to yt-dlp 2026.12.6 and its companion stack'],
+            ['2026.12.26', 'Main branch adds optional offline Qwen3-ASR download and manual switching, verifies every file before save and load, and pins Tauri manifest line endings to keep source fingerprints stable'],
           ],
         },
         {
@@ -913,9 +877,8 @@ export const CASES = [
           nav: 'Still missing',
           list: [
             'The installer is not code-signed yet, so Windows shows a warning.',
-            '39 of the 180 runs still failed: 10 old Xiaohongshu links without their share parameters can’t be read; for 2 Douyin posts the share API returns nothing, for reasons not yet known, so signing in isn’t a proven fix; 1 Xiaoyuzhou episode has no readable content.',
-            'The English error rate is still high. The test corpus is Hong Kong conversation; it can’t stand in for dialects, background music or every long video. The CPU build uses different weights and hasn’t been tested at the same scale.',
-            'Published releases are Windows only; Mac support and Qwen3-ASR offline switching are on main, pending local benchmarks and packaged release.',
+            'Cross-platform extraction depends on each platform’s public endpoints and link parameters, so some expired or restricted links still cannot be read. English, dialect and heavy-background-audio accuracy still have room to improve, and the CPU weights have not yet been benchmarked at the same scale as the GPU build.',
+            'Published installers are Windows only; Apple Silicon Mac support and offline Qwen3-ASR are on main, pending local benchmarks and packaged release.',
           ],
         },
       ],

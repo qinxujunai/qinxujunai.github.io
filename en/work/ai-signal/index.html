@@ -37,10 +37,10 @@
 <a class="sub-name" href="#top">AI Signal</a>
 <nav class="sub-links" aria-label="On this page">
 <a href="#s1" data-nav="s1">Why</a>
-<a href="#s2" data-nav="s2">No fakes</a>
+<a href="#s2" data-nav="s2">Anti-hallucination</a>
 <a href="#s3" data-nav="s3">Send time</a>
-<a href="#s4" data-nav="s4">Layout</a>
-<a href="#s10" data-nav="s10">Still missing</a>
+<a href="#s4" data-nav="s4">Design</a>
+<a href="#s9" data-nav="s9">Still missing</a>
 </nav>
 <div class="nav-tools">
 <a class="sub-lang" href="/work/ai-signal/" hreflang="zh-CN" lang="zh-CN">中文</a>
@@ -88,8 +88,9 @@
 <p>In the age of AI, asking a good question matters more and more; behind a good question is judgement, and judgement is built by taking in good information over a long time. So I wanted a dependable editor: someone who reads everything each day and keeps only what would change a decision, readable in a few minutes.</p>
 </section>
 <section class="case-sec" id="s2" aria-labelledby="s2-title">
-<h2 id="s2-title">The model cannot write a fake link</h2>
-<p>Models make things up. Let one write links and numbers and sooner or later a convincing fake appears. So every item gets an ID and the model may only cite IDs; code fills in links, scores and stars by ID, and an unknown ID blocks delivery.</p>
+<h2 id="s2-title">Code-enforced editorial gate: neither links nor numbers can be invented</h2>
+<p>Models make things up. Let one write URLs and statistics directly and convincing fakes or wrong numbers eventually slip in. AI Signal assigns every item from 11 source types a typed ID (X voices, R community, U products, P papers, G repos, M models). DeepSeek (deepseek-flash with thinking on) outputs JSON referencing IDs only; code fills in every link, score and star count, strips tracking parameters, and forbids duplicates across the issue.</p>
+<p>Before anything sends, a strict editorial gate checks the draft: it extracts every number ≥ 10 or containing a decimal point and confirms each appears verbatim in that item’s own source text (deliberately excluding likes and IDs from the evidence pool), blocks empty hype phrases, and requires the lead story to carry a real summary or post rather than a bare headline. Any failure stops delivery.</p>
 </section>
 <section class="case-sec" id="s3" aria-labelledby="s3-title">
 <h2 id="s3-title">Scheduled for 10:00 each day</h2>
@@ -97,45 +98,42 @@
 <p>Of the 17 days from 23 Oct to 8 Nov, 16 went out at 10:00; on 3 Nov no queued run started that morning, and the issue went out at 10:14. The alarm was added on 7 Nov.</p>
 </section>
 <section class="case-sec" id="s4" aria-labelledby="s4-title">
-<h2 id="s4-title">Black on white, one page</h2>
-<p>The layout follows Apple’s newsletters and Stratechery: black on white, hierarchy from size, weight and space alone, and one colour, for links. It opens with the day’s one big thing and three “30 seconds” items; a line under each gives its source, discussion and signal strength.</p>
+<h2 id="s4-title">Borrowed from the best, stripped to one page</h2>
+<p>The structure borrows the strongest single habit from three established English briefings: TLDR AI’s short lines linked straight to the source, The Rundown AI’s split of what happened and why it matters on the lead, and Techmeme’s multi-source clustering (distilled here into up to three signal dots ●●○). The layout follows Apple’s newsletters and Stratechery: black on white, hierarchy from size, weight and space alone, and one colour, for links.</p>
+<p>Open and read right away: no accounts, no tracking pixels, and no X or YouTube API keys to maintain. Each day publishes a permanent web archive and RSS entry, with every item linked directly to its source.</p>
 </section>
 <details class="tech">
-<summary><span>The details</span><span class="tech-what">Scope, How it’s built, Trade-offs, Evidence, Timeline</span></summary>
+<summary><span>The details</span><span class="tech-what">How it’s built, Models &amp; trade-offs, Evidence, Timeline</span></summary>
 <section class="case-sec" id="s5" aria-labelledby="s5-title">
-<h2 id="s5-title">Scope</h2>
-<div class="scope"><div><h3>Does</h3><ul class="yes"><li>Aggregate public sources</li><li>Select, merge and rewrite to a fixed editorial brief</li><li>One email, one web issue and an RSS entry a day, every item linked</li></ul></div><div><h3>Does not</h3><ul class="no"><li>Require X or YouTube API keys</li><li>Build an app or accounts</li><li>Track readers: no pixels, no click counting</li></ul></div></div>
-</section>
-<section class="case-sec" id="s6" aria-labelledby="s6-title">
-<h2 id="s6-title">How it’s built</h2>
+<h2 id="s5-title">How it’s built</h2>
 <ol class="flow">
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">1</span>Wake</p><ul><li>After each send, an alarm is set for about 08:10 the next day</li><li>Backup: a run every 20 minutes from 04:07 to 09:47 Beijing</li><li>Whichever starts first claims the day; the rest stop</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">2</span>Collect · 09:35</p><ul><li>Builders on X and podcasts (follow-builders)</li><li>OpenAI, Anthropic, DeepMind, Google AI, Qwen and other lab blogs</li><li>Hacker News, Techmeme, Reddit (via AINews)</li><li>HF Daily Papers and trending models, GitHub Trending and releases, Product Hunt</li><li>QbitAI, 36Kr</li><li>Drop anything sent in the last 60 days</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">3</span>Number</p><ul><li>Every item gets an ID: H3, R1, M2…</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">4</span>Edit · DeepSeek</p><ul><li>Select by three questions, merge sources</li><li>JSON only, IDs only</li></ul></li>
-<li><p class="flow-t"><span class="flow-i" aria-hidden="true">5</span>Resolve</p><ul><li>Code fills in links, scores and stars by ID</li><li>Check every ID and all three Chinese takeaways</li><li>Hold the email and keep the source material if editing fails</li></ul></li>
+<li><p class="flow-t"><span class="flow-i" aria-hidden="true">5</span>Verify &amp; resolve</p><ul><li>Code fills in real links, scores and stars by ID with canonical deduplication</li><li>Checks every number ≥ 10 or with a decimal appears verbatim in the cited source text</li><li>Blocks empty hype phrases and requires substantial source text for the lead</li><li>Any failure stops delivery (fail-closed), keeping the raw feed and next-day alarm</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">6</span>Deliver · 10:00</p><ul><li>Sent at 10:00:00, after checking once more that today hasn’t gone out</li><li>The subject line is the day’s headline</li><li>A web edition and archive go up the same day</li></ul></li>
 </ol>
 <p>The editorial standard lives in the prompt. Every item must pass three questions: Would the reader decide differently because of it? Is it a new fact or noise? Does it carry a concrete number or name?</p>
 <p>The layout follows Apple’s own newsletters and Stratechery: black type on white, hierarchy from size, weight and space alone, and one colour, for links. It opens with the issue number, the day’s one big thing and an editor’s line; the lead says why it matters; one line under every item gives its tag, signal strength (●●○), source and discussion; then community, voices, new models, new products, papers, open source and quick hits.</p>
 <p>Signal strength: how many independent sources covered the story, or how hot the discussion is, up to three dots.</p>
 </section>
-<section class="case-sec" id="s7" aria-labelledby="s7-title">
-<h2 id="s7-title">Trade-offs</h2>
-<ul class="choices"><li><h3>The model cites IDs, never links</h3><p><span class="k">Why</span>Each link and engagement count can be traced back to a source item</p><p><span class="k">Given up</span>Let the model write them and check afterwards</p></li><li><h3>Publish a web edition every day</h3><p><span class="k">Why</span>It is the archive, and it keeps the schedule from being paused after 60 quiet days</p><p><span class="k">Given up</span>Email only, no trace</p></li><li><h3>Remove 👍 / 👎 and the tracking pixel</h3><p><span class="k">Why</span>The feedback service had been returning 404; keeping them meant broken links</p><p><span class="k">Given up</span>Pretending there is a feedback loop</p></li><li><h3>Hacker News through Algolia, whole-word matching</h3><p><span class="k">Why</span>The old code read 30 front-page stories and matched substrings, so “said” counted as AI</p><p><span class="k">Given up</span>The front-page API</p></li><li><h3>An alarm set the day before, with runs queued from before dawn as backup</h3><p><span class="k">Why</span>Of 22 scheduled runs a day only 3 to 5 start; a GitHub wait timer wakes on time without holding a machine, with no server to rent</p><p><span class="k">Given up</span>An external scheduler triggering the run</p></li><li><h3>Reddit through AINews’ daily recap</h3><p><span class="k">Why</span>Direct requests get a 403; AINews collects the hottest threads every day, with their activity</p><p><span class="k">Given up</span>Logging in to Reddit’s API, with an account and keys to manage</p></li><li><h3>DeepSeek’s flash model, with thinking on</h3><p><span class="k">Why</span>The chat model was retired on 2026-07-24; flash replaces it, and with thinking on it thinks before it picks</p><p><span class="k">Given up</span>Thinking off, for faster answers</p></li></ul>
+<section class="case-sec" id="s6" aria-labelledby="s6-title">
+<h2 id="s6-title">Models &amp; trade-offs</h2>
+<ul class="choices"><li><h3>Fail-closed code gate: ID resolution + verbatim number check</h3><p><span class="k">Why</span>The model never writes links; every number ≥ 10 or with a decimal must match the cited source text (excluding likes and IDs), with canonical URL deduplication</p><p><span class="k">Given up</span>Letting the model write freely and spot-checking afterwards</p></li><li><h3>Publish a web edition every day</h3><p><span class="k">Why</span>It is the archive, and it keeps the schedule from being paused after 60 quiet days</p><p><span class="k">Given up</span>Email only, no trace</p></li><li><h3>Remove 👍 / 👎 and the tracking pixel</h3><p><span class="k">Why</span>The feedback service had been returning 404; keeping them meant broken links</p><p><span class="k">Given up</span>Pretending there is a feedback loop</p></li><li><h3>Hacker News through Algolia, whole-word matching</h3><p><span class="k">Why</span>The old code read 30 front-page stories and matched substrings, so “said” counted as AI</p><p><span class="k">Given up</span>The front-page API</p></li><li><h3>An alarm set the day before, with runs queued from before dawn as backup</h3><p><span class="k">Why</span>Of 22 scheduled runs a day only 3 to 5 start; a GitHub wait timer wakes on time without holding a machine, with no server to rent</p><p><span class="k">Given up</span>An external scheduler triggering the run</p></li><li><h3>Reddit through AINews’ daily recap</h3><p><span class="k">Why</span>Direct requests get a 403; AINews collects the hottest threads every day, with their activity</p><p><span class="k">Given up</span>Logging in to Reddit’s API, with an account and keys to manage</p></li><li><h3>DeepSeek’s flash model, with thinking on</h3><p><span class="k">Why</span>deepseek-flash replaces the retired deepseek-chat; with thinking on it reasons before picking by the three editorial questions, backed by the code gate</p><p><span class="k">Given up</span>Thinking off, for faster answers</p></li></ul>
 </section>
-<section class="case-sec" id="s8" aria-labelledby="s8-title">
-<h2 id="s8-title">Evidence</h2>
+<section class="case-sec" id="s7" aria-labelledby="s7-title">
+<h2 id="s7-title">Evidence</h2>
 <ul class="bullets"><li>The first v3 issue (2026-10-20) picked 30 of 60 new items, went out by email, and published a web edition and archive.</li><li>The three takeaways link to the sources for the lead and the next two stories. An unknown ID blocks the issue.</li><li>The issues from 24 to 26 December 2026 lacked Chinese summaries. I rebuilt all three from their original sources and made editorial checks a condition of delivery.</li><li>Sent links are remembered for 60 days, so nothing repeats.</li><li>On 26 December 2026, 26 tests passed, including source parsing, IDs, Chinese takeaways, low balance, feeds and scheduling.</li><li>On time: of the 17 days from 23 Oct to 8 Nov, 16 went out at 10:00 Beijing time and only 3 Nov was late, at 10:14; other runs queued that morning saw the issue had gone out and stopped, so nothing was sent twice (GitHub run log and the daily web-edition commits).</li></ul>
 </section>
-<section class="case-sec" id="s9" aria-labelledby="s9-title">
-<h2 id="s9-title">Timeline</h2>
-<ol class="timeline"><li><span class="when">2026.05</span><span>First version: follow-builders posts and podcasts, LLM curation, email</span></li><li><span class="when">2026.05.22</span><span>v2: Hacker News, ArXiv, GitHub and Chinese media added</span></li><li><span class="when">2026.07.22</span><span>Last automatic send; the schedule was then paused after 60 days without commits</span></li><li><span class="when">2026.10.20</span><span>v3: new sources, editing and layout; daily sends restored</span></li><li><span class="when">2026.10.22</span><span>v4: on the hour at 10:00; Techmeme, Reddit, trending models, Product Hunt, Anthropic, Qwen and 36Kr added; black on white, one colour for links</span></li><li><span class="when">2026.10.23</span><span>v4.1: a website of its own that opens with what it is and the latest issue’s key points; RSS, an open-source licence and versioned releases</span></li><li><span class="when">2026.11.03</span><span>Issue 15’s account of a study’s result and of investors’ valuation views corrected, with the correction left visible on that issue’s page</span></li><li><span class="when">2026.11.07</span><span>An alarm set the day before, so 10:00 no longer rests on the scheduler alone; the Reddit source fixed, and it now reports when it reads nothing; a new homepage</span></li></ol>
+<section class="case-sec" id="s8" aria-labelledby="s8-title">
+<h2 id="s8-title">Timeline</h2>
+<ol class="timeline"><li><span class="when">2026.05</span><span>First version: follow-builders posts and podcasts, LLM curation, email</span></li><li><span class="when">2026.05.22</span><span>v2: Hacker News, ArXiv, GitHub and Chinese media added</span></li><li><span class="when">2026.07.22</span><span>Last automatic send; the schedule was then paused after 60 days without commits</span></li><li><span class="when">2026.10.20</span><span>v3: new sources, editing and layout; daily sends restored</span></li><li><span class="when">2026.10.22</span><span>v4: on the hour at 10:00; Techmeme, Reddit, trending models, Product Hunt, Anthropic, Qwen and 36Kr added; black on white, one colour for links</span></li><li><span class="when">2026.10.23</span><span>v4.1: a website of its own that opens with what it is and the latest issue’s key points; RSS, an open-source licence and versioned releases</span></li><li><span class="when">2026.11.03</span><span>Issue 15’s account of a study’s result and of investors’ valuation views corrected, with the correction left visible on that issue’s page</span></li><li><span class="when">2026.11.07</span><span>An alarm set the day before, so 10:00 no longer rests on the scheduler alone; the Reddit source fixed, and it now reports when it reads nothing; a new homepage</span></li><li><span class="when">2026.12.26</span><span>Rebuilt issues 66 to 68 with Chinese takeaways and isolated delivery config; editorial checks became a required gate before sending (26 automated tests)</span></li><li><span class="when">2026.12.27</span><span>Validates drafts against same-day IDs and rechecks the full issue after dropping duplicate briefs; keeps the next-day alarm even when a morning check halts sending, allowing verified source drafts to ship on time</span></li></ol>
 </section>
 </details>
-<section class="case-sec" id="s10" aria-labelledby="s10-title">
-<h2 id="s10-title">Still missing</h2>
-<ul class="bullets"><li>Posts and podcasts still depend on the third-party follow-builders feed.</li><li>Punctuality rests on the alarm set the day before; if it is not set, the queued morning runs take over and that day may be late.</li><li>Reddit depends on the AINews recap: AINews changed its markup in late October, and across the 15 issues from 24 Oct to 7 Nov the section carried a single post before anyone noticed. A failed read is now reported, but if the recap stops, the section still goes empty.</li><li>There is no reader feedback loop; the editorial brief improves only when someone reads and edits it.</li><li>The model can cite the wrong ID: the link is real but may not match the item. The first issue still had phrases the brief forbids, like “a head-on challenge”.</li></ul>
+<section class="case-sec" id="s9" aria-labelledby="s9-title">
+<h2 id="s9-title">Still missing</h2>
+<ul class="bullets"><li>Posts, podcasts and Reddit still rely on public aggregators (follow-builders and AINews); failed reads now raise an error and halt the issue, though an upstream shutdown would leave those sections empty.</li><li>Punctuality depends on the wait timer set the day before; if it fails to schedule, the queued morning runs take over and that day may go out late.</li><li>There is no reader feedback loop yet; the editorial brief still evolves through manual review.</li><li>ID resolution rules out fabricated links, though in edge cases the model can still cite an existing wrong ID or slip in evaluative phrasing.</li></ul>
 </section>
 </div>
 </div>

@@ -37,10 +37,10 @@
 <a class="sub-name" href="#top">Wanxiang</a>
 <nav class="sub-links" aria-label="On this page">
 <a href="#s1" data-nav="s1">Why</a>
-<a href="#s2" data-nav="s2">Subtitles first</a>
+<a href="#s2" data-nav="s2">Speed &amp; models</a>
 <a href="#s3" data-nav="s3">Text first</a>
-<a href="#s4" data-nav="s4">Proofreading</a>
-<a href="#s10" data-nav="s10">Still missing</a>
+<a href="#s4" data-nav="s4">Security &amp; edit</a>
+<a href="#s9" data-nav="s9">Still missing</a>
 </nav>
 <div class="nav-tools">
 <a class="sub-lang" href="/work/wanxiang/" hreflang="zh-CN" lang="zh-CN">中文</a>
@@ -90,53 +90,51 @@
 <p>It has since grown into what it is now: give it a link or a file, and get usable text and the original media back.</p>
 </section>
 <section class="case-sec" id="s2" aria-labelledby="s2-title">
-<h2 id="s2-title">The fastest transcription is the one you skip</h2>
-<p>If the platform has subtitles or the page has text, it uses them; only otherwise does it transcribe, on your computer. The default SenseVoice needs no GPU: an hour of audio takes about two minutes on an ordinary CPU, and less with an NVIDIA GPU.</p>
+<h2 id="s2-title">Skip transcription first; promote models by benchmarks alone</h2>
+<p>The fastest transcription is the one you skip: when platform subtitles or page text exist, Wanxiang extracts them directly; for Xiaohongshu posts it reads structured page data straight out, cutting transfer from 521 KB to 2 KB and total time by 30–40%. When transcription is needed, it runs locally.</p>
+<p>Model choices follow same-sample benchmarks rather than parameter count. CPU defaults to SenseVoice Small int8 (RTF ~0.035, about two minutes per hour of audio). An explicit CUDA route runs FP32 weights in an isolated process and fails loud rather than silently falling back to CPU. On the same 72 hand-transcribed clips, SenseVoice scored a 12.75% Mandarin character error rate in 23 s against Faster-Whisper medium (CUDA float16, beam=1) at 37.50% in 138 s; on a 989 s Bilibili course it finished in 48.21 s (RTF 0.049) versus 96.56 s (RTF 0.098) on an RTX 3060.</p>
 </section>
 <section class="case-sec" id="s3" aria-labelledby="s3-title">
 <h2 id="s3-title">The text first, the video right behind</h2>
-<p>It used to download the whole original video before transcribing, and a few hundred megabytes could stall the job until it timed out. Now it fetches the audio, delivers the text at once, and completes the original video, at full quality, in the background. A 47-minute Bilibili video: text in 25 seconds.</p>
+<p>It used to download the whole original video before transcribing, and a few hundred megabytes could stall the job until it timed out. Now audio and video split apart: it fetches the light audio track to deliver text immediately, then fills in the full 1280×692 original video in the background instead of settling for an 854×462 split stream. A 47-minute Bilibili video yields text in 25 seconds; across 60 links and three rounds, timeouts dropped from 4 to 0.</p>
 <div class="sec-shot"><div class="frame prod">
 
 <span class="frame-view"><img class="frame-img" src="/assets/media/wanxiang-result-clean-1040.webp" srcset="/assets/media/wanxiang-result-clean-1040.webp 1040w, /assets/media/wanxiang-result-clean-1280.webp 1280w" sizes="1040px" width="1040" height="731" alt="The Wanxiang result page (in Chinese): the transcribed text on the left, ready to copy or download; the playable video on the right" loading="lazy" decoding="async"></span>
 </div></div>
 </section>
 <section class="case-sec" id="s4" aria-labelledby="s4-title">
-<h2 id="s4-title">Your original, changed only as you decide</h2>
-<p>AI proofreading flags only clear errors; you confirm each one and save a separate proofread copy, and the original is never touched. A model cannot guarantee meaning, so the last step is yours.</p>
+<h2 id="s4-title">Local-first security; AI suggests in context only</h2>
+<p>The desktop shell pairs Tauri 2 (Rust) and React with a local FastAPI service bound only to a random loopback port and a short-lived per-launch token; installers and runtime packs ship with SHA-256 checksums and build provenance.</p>
+<p>AI proofreading flags only clear errors in context, adds extra guards around numbers and units, and saves a separate copy only after you confirm each change—the original is never touched. Long transcripts can also generate an on-demand AI summary with supporting passages saved separately, leaving the final call to you.</p>
 </section>
 <details class="tech">
-<summary><span>The details</span><span class="tech-what">Scope, How it’s built, Trade-offs, Timeline, Evidence</span></summary>
+<summary><span>The details</span><span class="tech-what">How it’s built, Models &amp; trade-offs, Timeline, Evidence</span></summary>
 <section class="case-sec" id="s5" aria-labelledby="s5-title">
-<h2 id="s5-title">Scope</h2>
-<div class="scope"><div><h3>Does</h3><ul class="yes"><li>Transcribe audio and video</li><li>Extract article text and images</li><li>Preview and download original video, audio, images and text</li></ul></div><div><h3>Does not</h3><ul class="no"><li>Accounts</li><li>Payments, plans or credits</li><li>Workspaces or an agent console</li><li>A platform-style settings center</li></ul></div></div>
-</section>
-<section class="case-sec" id="s6" aria-labelledby="s6-title">
-<h2 id="s6-title">How it’s built</h2>
+<h2 id="s5-title">How it’s built</h2>
 <ol class="flow">
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">1</span>Desktop shell</p><ul><li>Tauri 2 (Rust) + React</li><li>First run fetches only what it needs, about 222 MB</li><li>Runtime packs verified by SHA-256</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">2</span>Local service</p><ul><li>FastAPI, launched with the app</li><li>Listens only on a random local port</li><li>A short-lived token per launch</li><li>Progress streamed over SSE</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">3</span>Get the text</p><ul><li>Platform subtitles → page text → transcription</li><li>If subtitles or text exist, skip transcription</li><li>Video: fetch the audio first and deliver the text; the original video follows in the background</li></ul></li>
 <li><p class="flow-t"><span class="flow-i" aria-hidden="true">4</span>Transcribe</p><ul><li>SenseVoice on CPU by default</li><li>CUDA on an NVIDIA GPU, when there is one</li><li>CPU and GPU runtimes in separate processes</li></ul></li>
 </ol>
-<p>There is only the Windows app: fetching and transcribing both happen on your own computer.</p>
+<p>Fetching, subtitle reading and offline transcription all run locally. In December 2026 the main branch merged Apple Silicon Mac support and updated extraction dependencies to yt-dlp 2026.12.6 and its companion stack.</p>
+</section>
+<section class="case-sec" id="s6" aria-labelledby="s6-title">
+<h2 id="s6-title">Models &amp; trade-offs</h2>
+<ul class="choices"><li><h3>Hard benchmark gates for model promotion</h3><p><span class="k">Why</span>A candidate must pass 72 clips / 4 hours / 3 rounds of human references: ≥ 8% lower mixed error or ≥ 25% faster P95 RTF (mixed error ≤ +0.5 pp), ≤ 5.2 GB VRAM, ≤ 2 GB model size, and zero failures before replacing the default</p><p><span class="k">Given up</span>Chasing leaderboards or parameter counts</p></li><li><h3>int8 on CPU, isolated FP32 CUDA with no silent fallback</h3><p><span class="k">Why</span>The two runtimes live in separate processes; an explicit CUDA launch fails loudly if initialization breaks so reported device status stays truthful</p><p><span class="k">Given up</span>Silently falling back to CPU while pretending GPU ran</p></li><li><h3>Subtitles first; structured data on Xiaohongshu</h3><p><span class="k">Why</span>Skips redundant transcription; reading structured page data cut transfer from 521 KB to 2 KB and total time by 30–40%</p><p><span class="k">Given up</span>Fetching full HTML or transcribing everything blindly</p></li><li><h3>Text first, full-quality video in the background</h3><p><span class="k">Why</span>Eliminated 4 timeouts caused by a 260 MB pre-download while keeping 1280×692 original resolution instead of an 854×462 split stream</p><p><span class="k">Given up</span>Waiting for the full video, or trading resolution for speed</p></li><li><h3>SenseVoice by default, with optional offline Qwen3-ASR</h3><p><span class="k">Why</span>SenseVoice stays fast on an ordinary CPU; in December 2026 the main branch added optional offline Qwen3-ASR download and manual switching, verifying every file before save and load to avoid same-timestamp overwrite mistakes</p><p><span class="k">Given up</span>Locking into one model or relying on a cloud transcription API</p></li></ul>
 </section>
 <section class="case-sec" id="s7" aria-labelledby="s7-title">
-<h2 id="s7-title">Trade-offs</h2>
-<ul class="choices"><li><h3>SenseVoice by default</h3><p><span class="k">Why</span>On a CPU, SenseVoice runs at a real-time factor of about 0.035 (an hour of audio in about two minutes) versus about 2.01 for Faster-Whisper medium. On the same 72 hand-transcribed clips, both on a GPU, three rounds: Mandarin character error rate 12.75% for SenseVoice and 37.50% for Whisper medium, in 23 s against 138 s</p><p><span class="k">Given up</span>A bigger default model</p></li><li><h3>Use subtitles and page text when they exist</h3><p><span class="k">Why</span>The fastest transcription is the one you skip</p><p><span class="k">Given up</span>Transcribe everything</p></li><li><h3>Text first, original video in the background</h3><p><span class="k">Why</span>All 4 old timeouts were waiting for the whole original video (a 260 MB sample) before transcription; with the change, the same links ran three rounds with no timeouts</p><p><span class="k">Given up</span>Wait for the video, then transcribe</p></li><li><h3>The background video keeps the original quality</h3><p><span class="k">Why</span>The split streams alone are faster, but the same video came out at 854×462 instead of the original 1280×692</p><p><span class="k">Given up</span>Trading resolution for speed</p></li><li><h3>Read Xiaohongshu’s structured page data directly</h3><p><span class="k">Why</span>No full-page HTML: transfer fell from 521 KB to 2 KB and total time by 30–40%</p><p><span class="k">Given up</span>Fetch the page, then parse it</p></li><li><h3>Do three things only</h3><p><span class="k">Why</span>Accounts, payments and workspaces turn a tool into a platform</p><p><span class="k">Given up</span>Becoming a platform</p></li></ul>
+<h2 id="s7-title">Timeline</h2>
+<ol class="timeline"><li><span class="when">Step 1</span><span>Get it running in the command line: install FFmpeg, download a transcription model, until the first text came out</span></li><li><span class="when">Step 2</span><span>Give it a good interface, modelled on Apple’s design</span></li><li><span class="when">Step 3</span><span>Pull images and text from Xiaohongshu and other platforms too, without their watermarks</span></li><li><span class="when">Since</span><span>Rework it again and again until it was stable</span></li><li><span class="when">2026.10.23</span><span>v2.3.0: AI proofreading, GPU acceleration, an estimate of the time left; video text first, the original in the background</span></li><li><span class="when">2026.10.27</span><span>v2.3.1: yt-dlp updated; the same 60 links rerun three times, with the same results as 2.3.0</span></li><li><span class="when">2026.10.28</span><span>v2.3.2: an AI summary on request, with the source passages, saved separately from it</span></li><li><span class="when">2026.12.08</span><span>Apple Silicon Mac support merged to main with in-context proofreading and window lifecycle polish; extraction and server dependencies updated to yt-dlp 2026.12.6 and its companion stack</span></li><li><span class="when">2026.12.26</span><span>Main branch adds optional offline Qwen3-ASR download and manual switching, verifies every file before save and load, and pins Tauri manifest line endings to keep source fingerprints stable</span></li></ol>
 </section>
 <section class="case-sec" id="s8" aria-labelledby="s8-title">
-<h2 id="s8-title">Timeline</h2>
-<ol class="timeline"><li><span class="when">Step 1</span><span>Get it running in the command line: install FFmpeg, download a transcription model, until the first text came out</span></li><li><span class="when">Step 2</span><span>Give it a good interface, modelled on Apple’s design</span></li><li><span class="when">Step 3</span><span>Pull images and text from Xiaohongshu and other platforms too, without their watermarks</span></li><li><span class="when">Since</span><span>Rework it again and again until it was stable</span></li><li><span class="when">2026.10.23</span><span>v2.3.0: AI proofreading, GPU acceleration, an estimate of the time left; video text first, the original in the background</span></li><li><span class="when">2026.10.27</span><span>v2.3.1: yt-dlp updated; the same 60 links rerun three times, with the same results as 2.3.0</span></li><li><span class="when">2026.10.28</span><span>v2.3.2: an AI summary on request, with the source passages, saved separately from it</span></li><li><span class="when">2026.12.26</span><span>Main branch merges Mac support and optional offline Qwen3-ASR download/switching with per-file verification before save and load (pending local benchmark and release)</span></li></ol>
-</section>
-<section class="case-sec" id="s9" aria-labelledby="s9-title">
-<h2 id="s9-title">Evidence</h2>
+<h2 id="s8-title">Evidence</h2>
 <ul class="bullets"><li>A live smoke test with real samples on 2026-08-11: Bilibili, Xiaoyuzhou, Douyin and WeChat articles passed; a Xiaohongshu post with 15 images and 14 Live clips passed.</li><li>2026-10-21: five platforms, 60 links, three rounds each. 137 of 180 runs delivered in full and 4 timed out, so 2.3 was held back.</li><li>2026-10-22, after the fixes, the same links over three rounds: 141 delivered in full, no timeouts. Bilibili 57/57, WeChat 30/30, Xiaoyuzhou 27/30, Douyin 24/30, Xiaohongshu 3/33; every failure stays in the count.</li><li>Accuracy: on the public ASCEND corpus (hand-transcribed Hong Kong conversations in Chinese and English), the GPU build of SenseVoice scored a Mandarin character error rate of 9.31%, an English word error rate of 23.34% and 15.52% on mixed speech (5,735 clips, three rounds each).</li><li>From v2.3.0 on, every installer is accepted on his own PC and then on a clean Windows machine; the file released is that same file, and a download from the website matches its SHA-256.</li><li>Each platform’s status is published with the date of its last check, not as a permanent promise.</li><li>Installers, runtime packs and release files all carry SHA-256; GitHub Actions also produces an SBOM and build provenance.</li></ul>
 </section>
 </details>
-<section class="case-sec" id="s10" aria-labelledby="s10-title">
-<h2 id="s10-title">Still missing</h2>
-<ul class="bullets"><li>The installer is not code-signed yet, so Windows shows a warning.</li><li>39 of the 180 runs still failed: 10 old Xiaohongshu links without their share parameters can’t be read; for 2 Douyin posts the share API returns nothing, for reasons not yet known, so signing in isn’t a proven fix; 1 Xiaoyuzhou episode has no readable content.</li><li>The English error rate is still high. The test corpus is Hong Kong conversation; it can’t stand in for dialects, background music or every long video. The CPU build uses different weights and hasn’t been tested at the same scale.</li><li>Published releases are Windows only; Mac support and Qwen3-ASR offline switching are on main, pending local benchmarks and packaged release.</li></ul>
+<section class="case-sec" id="s9" aria-labelledby="s9-title">
+<h2 id="s9-title">Still missing</h2>
+<ul class="bullets"><li>The installer is not code-signed yet, so Windows shows a warning.</li><li>Cross-platform extraction depends on each platform’s public endpoints and link parameters, so some expired or restricted links still cannot be read. English, dialect and heavy-background-audio accuracy still have room to improve, and the CPU weights have not yet been benchmarked at the same scale as the GPU build.</li><li>Published installers are Windows only; Apple Silicon Mac support and offline Qwen3-ASR are on main, pending local benchmarks and packaged release.</li></ul>
 </section>
 </div>
 </div>
