@@ -60,8 +60,8 @@ export const content = {
       view: '每天做的事，都是在为想成为的自己投票',
       viewNote: '',
       principles: [
-        ['行动', '想法要做出来，才有价值', '2026 年 3 月的时候，我对代码一无所知。但慢慢地，我可以用它来解决工作日常遇到的问题，可以搭建自己的网站，实现自己想呈现的东西。'],
-        ['复利', '每天进步 1%，一年是 37 倍', '看书，阅读，健身这些长期主义的事情……不是那种正反馈来得非常快的，但是做一天有一天的收获。'],
+        ['行动', '想法要做出来，才有价值', '2026 年 3 月的时候，我对代码一无所知。但慢慢地，我用它解决日常遇到的问题，搭起自己的网站，做出能真正跑起来的工具。模型和工具会一直换，把想法落成现实的能力会留下来。'],
+        ['复利', '每天进步 1%，一年是 37 倍', '阅读、健身这些长期的事……不是正反馈来得很快，但做一天就有一天的收获。'],
         ['过程', '过程本身就是奖励', '如果做一件事情需要靠自律跟意志力，那大概率是做不下去的。……不让自己连续两天不去做一件事情。'],
       ],
     },
@@ -213,9 +213,9 @@ export const content = {
     letter: {
       title: '天行健，君子以自强不息',
       body: [
-        '大学时，我也曾迷茫，向自己觉得有答案的人求教，却没有等到回音。后来尝试过许多事，慢慢明白：有些答案要在行动中寻找。',
-        '迷茫的时候，我会读书、学一门技能、锻炼身体。路上听视频和播客，想不通的事，就和 Claude、ChatGPT 慢慢聊。读过的书、听过的话、做过的事，一点点成为自己的经验。',
-        '我相信真诚，也珍惜自己的能量。比起急着给自己一个定义，我更想把时间花在想做的事情上。日拱一卒，无有尽；功不唐捐，终入海。',
+        '大学时，我也曾迷茫，向觉得有答案的人求教，却没等到回音。后来从第一次打开终端、做出第一个小工具开始，才慢慢明白：很多答案不在别人的嘴里，而在动手的过程里。',
+        'AI 把执行的门槛压得很低，但人终究问不出认知以外的问题。读真正经得起时间检验的书、和靠谱的人深聊、把身体练稳、在真实世界里一遍遍试错——越往后走，越觉得自己所知甚少，也越不想把时间留给平行时空里那个「我本可以」。',
+        '我相信真诚，也珍惜自己的能量。比起急着给自己贴一个标签，我更想知道：一个普通人，靠长期的学习、实践和创造，究竟能走多远。日拱一卒，无有尽；功不唐捐，终入海。',
       ],
     },
     cardLabel: '秦徐俊的名片',
@@ -299,8 +299,8 @@ export const content = {
       view: 'What I do each day is a vote for who I want to become',
       viewNote: '',
       principles: [
-        ['Action', 'An idea is worth something once it is made', 'In March 2026 I knew nothing about code. Little by little I used it to solve problems at work, then to build my own website and make what I wanted to show.'],
-        ['Compounding', '1% a day is 37 times in a year', 'Reading, exercise, the long-haul things … the reward doesn’t come quickly, but every day put in is a day gained.'],
+        ['Action', 'An idea is worth something once it is made', 'In March 2026 I knew nothing about code. Little by little I used it to solve everyday problems, build my own website and ship tools that actually run. Models and tools keep changing; the ability to turn an idea into reality stays.'],
+        ['Compounding', '1% a day is 37 times in a year', 'Reading, exercise, the long-haul things … the feedback does not come quickly, but every day put in is a day gained.'],
         ['Process', 'The process itself is the reward', 'If something takes self-discipline and willpower, it probably won’t last. … Just never skip it two days in a row.'],
       ],
     },
@@ -408,9 +408,9 @@ export const content = {
     letter: {
       title: 'As heaven moves on, ceaselessly, so the noble keep striving',
       body: [
-        'At university, I often felt lost. I asked people I thought had the answers, but heard nothing back. After trying many things, I slowly understood that some answers are found by doing.',
-        'When I feel lost, I read, learn a skill and exercise. I listen to videos and podcasts on the way, and talk through difficult questions with Claude and ChatGPT. What I read, hear and do gradually becomes my own experience.',
-        'I believe in sincerity and in protecting my energy. Rather than rushing to define myself, I would rather spend my time on the things I want to do. One small step each day, without end; no effort is made in vain.',
+        'At university, I often felt lost, asking people I thought had the answers and hearing nothing back. It was only after opening a terminal for the first time and shipping small tools of my own that I understood: most answers are not borrowed from others, they are found by doing.',
+        'AI has made execution cheap, yet nobody can ask a question beyond what they already see. Reading books that outlast trends, talking deeply with people who think clearly, training the body, and testing ideas in the real world—the further I go, the less I feel I know, and the less willing I am to leave life to a parallel version of myself called “I could have.”',
+        'I believe in sincerity and in protecting my energy. Rather than rushing to put a label on myself, I want to find out how far an ordinary person can go through decades of learning, practice and building. One small step each day, without end; no effort is made in vain.',
       ],
     },
     cardLabel: 'Qin Xujun’s card',
