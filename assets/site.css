@@ -2208,8 +2208,7 @@ main {
   overflow: hidden;
   border-radius: 50%;
   color: #fff;
-  /* v27.15 glass over the film's own frame (glass needs an image behind it): a light tint, blur with a saturation
-     lift, a bright rim along the top where light catches it, a hairline all round and a soft shadow. */
+  /* glass over frame */
   background: rgba(255, 255, 255, 0.16);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   backdrop-filter: blur(16px) saturate(180%);
@@ -2286,10 +2285,13 @@ main {
   }
 }
 
+.film-screen.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;pointer-events:none;animation:fspin .8s linear infinite}
+@keyframes fspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce) {
   .film-disc {
     transition: none;
   }
+  .film-screen.is-loading::after{animation:none}
 }
 
 /* v24: today's AI Signal issue as live text (src/signal.json, refreshed every morning). */
@@ -3269,8 +3271,7 @@ html:not(.js) .book + .book {
   margin-top: 18px;
 }
 
-/* Off-screen sections skip style and layout until they come near the screen (2026-11-08): the long home page cost about
-   0.5 s of blocked main thread on mid-range phones while loading. The browser keeps each section's real size once seen. */
+/* Off-screen layout deferral */
 @supports (content-visibility: auto) {
   .home .show,
   .home main > .tile:not(.hero) {

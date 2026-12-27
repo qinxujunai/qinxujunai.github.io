@@ -164,6 +164,7 @@ export const CASES = [
             ['2026.10.28', 'v0.3.11：说话停顿时先在后台识别，停下后出字更快；长句接缝不再重复字；胶囊展开更平滑；862 项测试'],
             // VoiceFlow v0.3.12 (released 2026-11-03; docs/release-notes-0.3.12.md, 926 tests in docs/release-validation-0.3.12.md).
             ['2026.11.03', 'v0.3.12：按住 F2 或右 Ctrl 说话，松开结束，轻按仍可切换；粘贴发出后胶囊直接收起；长句分段处少出多余的句号，词库术语能还原拆开的写法；926 项测试'],
+            ['2026.12.26', '主线支持长页面满载直接上屏（剪贴板作兜底），按窗口、焦点与实际文字验证上屏，并更新 Apple 芯片测试环境（待下版打包发布）'],
           ],
         },
         {
@@ -174,7 +175,7 @@ export const CASES = [
             '正式版只支持 Windows 10 / 11。',
             '中文、英文和混说的准确率还没有公开结论，要等足够的真实语料。',
             '两个识别模型常驻，私有内存约 1 GB，仍然是一笔不小的成本。',
-            '它只能核对剪贴板，确认不了文字真的进了输入框；部分应用里还得手动按 Ctrl+V。',
+            '已发布的 v0.3.12 仍以剪贴板核对为主；主线已实现按窗口、焦点与实际文字验证上屏，待下一正式版打包发布。',
           ],
         },
       ],
@@ -309,6 +310,7 @@ export const CASES = [
             ['2026.10.22', 'v0.3.10: settings redesigned after the system Settings app; words fade in as they’re recognised, and the final text replaces the draft in place; 829 tests'],
             ['2026.10.28', 'v0.3.11: recognition starts during a pause, so text arrives sooner after stopping; no repeated words at long-recording seams; a smoother capsule; 862 tests'],
             ['2026.11.03', 'v0.3.12: hold F2 or right Ctrl to speak and release to stop, and tap to toggle still works; the capsule fades once the paste is sent; fewer stray full stops where long dictation is joined, and split dictionary terms are restored; 926 tests'],
+            ['2026.12.26', 'Main branch adds direct insertion under heavy load (clipboard as fallback), verifies delivery by window, focus and actual text, and updates the Apple Silicon test setup (pending next release)'],
           ],
         },
         {
@@ -319,7 +321,7 @@ export const CASES = [
             'The release supports Windows 10 and 11 only.',
             'No public accuracy figures for Chinese, English or mixed speech until there is enough real speech to measure.',
             'Keeping two recognizers resident costs about 1 GB of private memory.',
-            'It verifies the clipboard, not the target box; some apps still need a manual Ctrl+V.',
+            'The released v0.3.12 verifies the clipboard first; window, focus and actual-text verification are on main, pending the next packaged release.',
           ],
         },
       ],
@@ -757,6 +759,7 @@ export const CASES = [
             // Audio2Text v2.3.1 (2026-10-27, docs/platform-benchmark-20261027.md) and v2.3.2 (2026-10-28, docs/project-status.md).
             ['2026.10.27', 'v2.3.1：抓取组件 yt-dlp 更新；同一批 60 条链接重跑三轮，结果和 2.3.0 相同'],
             ['2026.10.28', 'v2.3.2：结果页可以手动生成 AI 摘要，附上原文依据，单独保存，不改原文'],
+            ['2026.12.26', '主线并入 Mac 适配与千问（Qwen3-ASR）离线模型下载及手动切换，模型保存加载前逐文件验真（待本机基准与打包发版）'],
           ],
         },
         {
@@ -780,7 +783,7 @@ export const CASES = [
             // docs/platform-benchmark-20261022.md: 39 failures, kept in the denominator.
             '三轮里还有 39 次没拿到：10 条不带分享参数的旧小红书链接读不到；2 条抖音作品分享接口返回空，原因还没查清，不能说登录就能解决；1 期小宇宙读不到内容。',
             '英文的错误率还偏高。测评语料是香港的对话，代表不了方言、背景音乐和所有长视频；不用显卡的版本用的是另一套权重，还没做同样规模的测评。',
-            '只有 Windows 版。',
+            '已发布正式版仅支持 Windows；Mac 适配与千问离线模型已并入主线，待本机基准测试与签名打包。',
           ],
         },
       ],
@@ -889,6 +892,7 @@ export const CASES = [
             ['2026.10.23', 'v2.3.0: AI proofreading, GPU acceleration, an estimate of the time left; video text first, the original in the background'],
             ['2026.10.27', 'v2.3.1: yt-dlp updated; the same 60 links rerun three times, with the same results as 2.3.0'],
             ['2026.10.28', 'v2.3.2: an AI summary on request, with the source passages, saved separately from it'],
+            ['2026.12.26', 'Main branch merges Mac support and optional offline Qwen3-ASR download/switching with per-file verification before save and load (pending local benchmark and release)'],
           ],
         },
         {
@@ -911,7 +915,7 @@ export const CASES = [
             'The installer is not code-signed yet, so Windows shows a warning.',
             '39 of the 180 runs still failed: 10 old Xiaohongshu links without their share parameters can’t be read; for 2 Douyin posts the share API returns nothing, for reasons not yet known, so signing in isn’t a proven fix; 1 Xiaoyuzhou episode has no readable content.',
             'The English error rate is still high. The test corpus is Hong Kong conversation; it can’t stand in for dialects, background music or every long video. The CPU build uses different weights and hasn’t been tested at the same scale.',
-            'Windows only.',
+            'Published releases are Windows only; Mac support and Qwen3-ASR offline switching are on main, pending local benchmarks and packaged release.',
           ],
         },
       ],

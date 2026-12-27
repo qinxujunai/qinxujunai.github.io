@@ -279,7 +279,11 @@
   if (film && filmCover) {
     filmCover.hidden = false;
     var hideCover = function () { filmCover.hidden = true; };
+    var setLoad = function (on) { film.parentNode.classList.toggle('is-loading', on); };
     film.addEventListener('play', hideCover);
+    film.addEventListener('waiting', function () { setLoad(true); });
+    film.addEventListener('playing', function () { setLoad(false); });
+    film.addEventListener('ended', function () { setLoad(false); });
     // The active host is on src (WeChat's player reads only src, v27.18), the other follows it in data-sources
     // (src/film-hosts.json). The other is used only when the active one cannot be reached at all: an error, or nothing
     // at all (not even the file's header) within 10 s of Play. A slow host is never switched away from (his rule,
@@ -297,7 +301,7 @@
     };
     var next = function () {
       clearTimeout(guard);
-      if (last()) return;
+      if (last()) { setLoad(false); return; }
       var t = film.currentTime || 0;
       arrived = false;
       film.src = sources[++at];
@@ -306,14 +310,15 @@
       start();
     };
     var start = function () {
+      setLoad(true);
       var p = film.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && p.catch) p.catch(function () { setLoad(false); });
     };
     film.addEventListener('play', arm);
     film.addEventListener('error', next);
     film.addEventListener('progress', function () { arrived = true; clearTimeout(guard); });
     film.addEventListener('loadedmetadata', function () { clearTimeout(guard); });
-    film.addEventListener('pause', function () { clearTimeout(guard); });
+    film.addEventListener('pause', function () { clearTimeout(guard); setLoad(false); });
     filmCover.addEventListener('click', function () {
       hideCover();
       start();
